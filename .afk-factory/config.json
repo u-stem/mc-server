@@ -1,0 +1,30 @@
+{
+  "setup": [
+    "bun install --frozen-lockfile"
+  ],
+  "checks": [
+    {
+      "name": "biome-check",
+      "run": "bun run check"
+    },
+    {
+      "name": "unit-tests",
+      "run": "bun run test:run"
+    },
+    {
+      "name": "typecheck",
+      "run": "bun x tsc --noEmit -p web/tsconfig.json"
+    }
+  ],
+  "prTemplate": null,
+  "protectedPaths": [
+    ".github/**",
+    "lefthook.yml",
+    "package.json",
+    "web/package.json",
+    "bun.lock",
+    "web/Dockerfile",
+    "docker-compose.admin.yml",
+    "scripts/**"
+  ]
+}
