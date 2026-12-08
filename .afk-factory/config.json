@@ -1,0 +1,21 @@
+{
+  "setup": [
+    "bun install --frozen-lockfile --ignore-scripts"
+  ],
+  "checks": [
+    {
+      "name": "check",
+      "run": "bun run check"
+    },
+    {
+      "name": "test",
+      "run": "bun run test:run"
+    },
+    {
+      "name": "build",
+      "run": "bun run build"
+    }
+  ],
+  "prTemplate": null,
+  "protectedPaths": []
+}
