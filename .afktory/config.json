@@ -5,5 +5,12 @@
     { "name": "check", "run": "bun run check" },
     { "name": "test", "run": "bun run test:run" },
     { "name": "build", "run": "bun run build" }
+  ],
+  "scheduledChecks": [
+    {
+      "name": "依存の脆弱性",
+      "run": "bun audit",
+      "prompt": "`bun audit` が見つけた脆弱性のある依存を、直った版へ上げてください。\n\n- 先に `bun audit fix --ignore-scripts` を試す\n  - `package.json` の範囲で直るなら、`bun.lock` だけを変える\n- 範囲を変えないと直らないときは、`package.json` の範囲を、直った版を含む最小の幅で変える\n  - メジャー版が上がるときは、その版の変更点を調べ、影響を PR に書く\n- 間接の依存は、引き込む側を上げて直らなければ、ルートの `package.json` の `overrides` で固定し、理由を PR に書く\n- ほかの依存は、直すのに要る分のほかは変えない\n- 脆弱性を `bun audit` の除外で隠さない\n- 直った版がまだないものは、上げずに、そのことを報告する"
+    }
   ]
 }
