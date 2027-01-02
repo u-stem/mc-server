@@ -1,13 +1,16 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { MSG_LOADING, MSG_NO_PLAYERS } from '@/lib/messages';
+import { MSG_NO_PLAYERS } from '@/lib/messages';
 import type { ApiResponse, WhitelistEntry } from '@/types';
 import { Button } from './Button';
 import { Card, CardContent, CardHeader } from './Card';
 import { ConfirmDialog } from './ConfirmDialog';
 import { EmptyState } from './EmptyState';
+import { User } from './Icons';
 import { Input } from './Input';
+import { ListRow } from './ListRow';
+import { LoadingState } from './LoadingState';
 import { useToast } from './Toast';
 
 interface WhitelistManagerProps {
@@ -107,10 +110,7 @@ export function WhitelistManager({ serverId }: WhitelistManagerProps) {
   return (
     <>
       <Card>
-        <CardHeader>
-          <h3 className="font-semibold text-lg">ホワイトリスト</h3>
-          <p className="text-sm text-gray-400 mt-1">{players.length} 人のプレイヤー</p>
-        </CardHeader>
+        <CardHeader title="ホワイトリスト" description={<>{players.length} 人のプレイヤー</>} />
         <CardContent>
           <form onSubmit={handleAdd} className="flex gap-2 mb-4">
             <Input
@@ -126,44 +126,27 @@ export function WhitelistManager({ serverId }: WhitelistManagerProps) {
           </form>
 
           {loading ? (
-            <EmptyState message={MSG_LOADING} />
+            <LoadingState compact />
           ) : players.length === 0 ? (
             <EmptyState message={MSG_NO_PLAYERS} />
           ) : (
             <ul className="space-y-2">
               {players.map((player) => (
-                <li
+                <ListRow
                   key={player.name}
-                  className="flex items-center justify-between p-3 bg-gray-700/50 rounded-lg"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 bg-gray-600 rounded flex items-center justify-center">
-                      <svg
-                        className="w-4 h-4 text-gray-400"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                        aria-hidden="true"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                        />
-                      </svg>
-                    </div>
-                    <span className="font-medium">{player.name}</span>
-                  </div>
-                  <Button
-                    variant="danger"
-                    onClick={() => setPlayerToRemove(player.name)}
-                    loading={removing === player.name}
-                    disabled={removing !== null}
-                  >
-                    削除
-                  </Button>
-                </li>
+                  icon={<User />}
+                  title={player.name}
+                  actions={
+                    <Button
+                      variant="danger"
+                      onClick={() => setPlayerToRemove(player.name)}
+                      loading={removing === player.name}
+                      disabled={removing !== null}
+                    >
+                      削除
+                    </Button>
+                  }
+                />
               ))}
             </ul>
           )}

@@ -6,6 +6,7 @@ import { Button } from './Button';
 import { Card, CardContent, CardHeader } from './Card';
 import { Input } from './Input';
 import { useToast } from './Toast';
+import { Toggle } from './Toggle';
 
 interface DiscordSettingsProps {
   serverId: string;
@@ -81,61 +82,38 @@ export function DiscordSettings({ serverId, config, onSave }: DiscordSettingsPro
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
-        <div>
-          <h3 className="font-semibold">Discord通知</h3>
-          <p className="text-sm text-gray-400 mt-1">
-            サーバーイベントをDiscordに通知（プレイヤー参加/退出はDiscordプラグインを使用）
-          </p>
-        </div>
-        <Button onClick={handleSave} loading={saving} disabled={!hasChanges}>
-          保存
-        </Button>
-      </CardHeader>
+      <CardHeader
+        title="Discord通知"
+        description="サーバーイベントをDiscordに通知（プレイヤー参加/退出はDiscordプラグインを使用）"
+        actions={
+          <Button onClick={handleSave} loading={saving} disabled={!hasChanges}>
+            保存
+          </Button>
+        }
+      />
       <CardContent>
         <div className="space-y-6">
           {/* 有効/無効トグル */}
-          <label className="flex items-center gap-3 cursor-pointer">
-            <div className="relative">
-              <input
-                type="checkbox"
-                checked={localConfig.enabled}
-                onChange={(e) => handleChange({ enabled: e.target.checked })}
-                className="sr-only peer"
-              />
-              <div
-                className={`w-12 h-6 rounded-full transition-colors ${
-                  localConfig.enabled ? 'bg-green-500' : 'bg-gray-600'
-                }`}
-              />
-              <div
-                className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow transition-transform ${
-                  localConfig.enabled ? 'translate-x-7' : 'translate-x-1'
-                }`}
-              />
-            </div>
-            <span className="font-medium">Discord通知を有効化</span>
-          </label>
+          <Toggle
+            label="Discord通知を有効化"
+            checked={localConfig.enabled}
+            onChange={(checked) => handleChange({ enabled: checked })}
+          />
 
           {localConfig.enabled && (
             <>
               {/* Webhook URL */}
-              <div>
-                <label
-                  htmlFor="webhook-url"
-                  className="block text-sm font-medium text-gray-300 mb-1"
-                >
-                  Webhook URL
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    id="webhook-url"
-                    type="url"
-                    value={localConfig.webhookUrl}
-                    onChange={(e) => handleChange({ webhookUrl: e.target.value })}
-                    placeholder="https://discord.com/api/webhooks/..."
-                    className="flex-1 bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                  />
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+                <Input
+                  id="webhook-url"
+                  label="Webhook URL"
+                  type="url"
+                  value={localConfig.webhookUrl}
+                  onChange={(e) => handleChange({ webhookUrl: e.target.value })}
+                  placeholder="https://discord.com/api/webhooks/..."
+                  helperText="サーバー設定 → 連携サービス → Webhookから取得"
+                />
+                <div className="sm:pt-[1.625rem]">
                   <Button
                     variant="secondary"
                     onClick={handleTest}
@@ -145,21 +123,17 @@ export function DiscordSettings({ serverId, config, onSave }: DiscordSettingsPro
                     テスト
                   </Button>
                 </div>
-                <p className="mt-1 text-xs text-gray-500">
-                  サーバー設定 → 連携サービス → Webhookから取得
-                </p>
               </div>
 
               {/* 通知設定 */}
               <div>
-                <p className="text-sm font-medium text-gray-300 mb-3">通知するイベント</p>
+                <p className="text-sm font-medium text-fg-soft mb-3">通知するイベント</p>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={localConfig.notifyOnStart}
                       onChange={(e) => handleChange({ notifyOnStart: e.target.checked })}
-                      className="w-4 h-4 rounded bg-gray-700 border-gray-600 text-green-500 focus:ring-green-500"
                     />
                     <span className="text-sm">サーバー起動</span>
                   </label>
@@ -168,7 +142,6 @@ export function DiscordSettings({ serverId, config, onSave }: DiscordSettingsPro
                       type="checkbox"
                       checked={localConfig.notifyOnStop}
                       onChange={(e) => handleChange({ notifyOnStop: e.target.checked })}
-                      className="w-4 h-4 rounded bg-gray-700 border-gray-600 text-green-500 focus:ring-green-500"
                     />
                     <span className="text-sm">サーバー停止</span>
                   </label>
@@ -177,7 +150,6 @@ export function DiscordSettings({ serverId, config, onSave }: DiscordSettingsPro
                       type="checkbox"
                       checked={localConfig.notifyOnCrash}
                       onChange={(e) => handleChange({ notifyOnCrash: e.target.checked })}
-                      className="w-4 h-4 rounded bg-gray-700 border-gray-600 text-green-500 focus:ring-green-500"
                     />
                     <span className="text-sm">クラッシュ検出</span>
                   </label>
@@ -186,7 +158,6 @@ export function DiscordSettings({ serverId, config, onSave }: DiscordSettingsPro
                       type="checkbox"
                       checked={localConfig.notifyOnAlert}
                       onChange={(e) => handleChange({ notifyOnAlert: e.target.checked })}
-                      className="w-4 h-4 rounded bg-gray-700 border-gray-600 text-green-500 focus:ring-green-500"
                     />
                     <span className="text-sm">ヘルスアラート</span>
                   </label>
@@ -195,7 +166,6 @@ export function DiscordSettings({ serverId, config, onSave }: DiscordSettingsPro
                       type="checkbox"
                       checked={localConfig.notifyOnBackup}
                       onChange={(e) => handleChange({ notifyOnBackup: e.target.checked })}
-                      className="w-4 h-4 rounded bg-gray-700 border-gray-600 text-green-500 focus:ring-green-500"
                     />
                     <span className="text-sm">バックアップ完了</span>
                   </label>
@@ -204,7 +174,6 @@ export function DiscordSettings({ serverId, config, onSave }: DiscordSettingsPro
                       type="checkbox"
                       checked={localConfig.notifyOnPluginUpdate}
                       onChange={(e) => handleChange({ notifyOnPluginUpdate: e.target.checked })}
-                      className="w-4 h-4 rounded bg-gray-700 border-gray-600 text-green-500 focus:ring-green-500"
                     />
                     <span className="text-sm">プラグイン更新</span>
                   </label>
@@ -213,8 +182,8 @@ export function DiscordSettings({ serverId, config, onSave }: DiscordSettingsPro
 
               {/* アラート閾値 */}
               <div>
-                <p className="text-sm font-medium text-gray-300 mb-3">アラート閾値</p>
-                <div className="grid grid-cols-2 gap-4">
+                <p className="text-sm font-medium text-fg-soft mb-3">アラート閾値</p>
+                <div className="grid gap-4 sm:grid-cols-2">
                   <Input
                     label="TPS警告"
                     type="number"

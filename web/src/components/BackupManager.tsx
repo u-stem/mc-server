@@ -1,14 +1,16 @@
 'use client';
 
-import { Archive } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
-import { MSG_LOADING, MSG_NO_BACKUPS } from '@/lib/messages';
+import { MSG_NO_BACKUPS } from '@/lib/messages';
 import { formatDate, formatSize } from '@/lib/utils';
 import type { ApiResponse, BackupInfo } from '@/types';
 import { Alert } from './Alert';
 import { Button } from './Button';
 import { Card, CardContent, CardHeader } from './Card';
 import { EmptyState } from './EmptyState';
+import { Archive } from './Icons';
+import { ListRow } from './ListRow';
+import { LoadingState } from './LoadingState';
 
 interface BackupManagerProps {
   serverId: string;
@@ -67,41 +69,35 @@ export function BackupManager({ serverId }: BackupManagerProps) {
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
-        <div>
-          <h3 className="font-semibold text-lg">バックアップ</h3>
-          <p className="text-sm text-gray-400 mt-1">{backups.length} 件のバックアップ</p>
-        </div>
-        <Button onClick={handleCreate} loading={creating} disabled={creating}>
-          バックアップ作成
-        </Button>
-      </CardHeader>
+      <CardHeader
+        title="バックアップ"
+        description={<>{backups.length} 件のバックアップ</>}
+        actions={
+          <Button onClick={handleCreate} loading={creating} disabled={creating}>
+            バックアップ作成
+          </Button>
+        }
+      />
       <CardContent>
         {error && <Alert variant="error">{error}</Alert>}
 
         {loading ? (
-          <EmptyState message={MSG_LOADING} />
+          <LoadingState compact />
         ) : backups.length === 0 ? (
           <EmptyState message={MSG_NO_BACKUPS} />
         ) : (
           <ul className="space-y-2">
             {backups.map((backup) => (
-              <li
+              <ListRow
                 key={backup.id}
-                className="flex items-center justify-between p-3 bg-gray-700/50 rounded-lg"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-blue-600/20 rounded-lg flex items-center justify-center">
-                    <Archive className="w-5 h-5 text-blue-400" />
-                  </div>
-                  <div>
-                    <p className="font-medium text-sm">{backup.filename}</p>
-                    <p className="text-xs text-gray-400">
-                      {formatDate(backup.createdAt)} · {formatSize(backup.size)}
-                    </p>
-                  </div>
-                </div>
-              </li>
+                icon={<Archive />}
+                title={backup.filename}
+                meta={
+                  <>
+                    {formatDate(backup.createdAt)} · {formatSize(backup.size)}
+                  </>
+                }
+              />
             ))}
           </ul>
         )}

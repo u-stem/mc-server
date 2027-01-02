@@ -4,10 +4,13 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from '@/components/Button';
-import { HelpCircle } from '@/components/Icons';
+import { AlertTriangle, HelpCircle, Server } from '@/components/Icons';
+import { LoadingState } from '@/components/LoadingState';
+import { PageHeader } from '@/components/PageHeader';
 import { ServerCard } from '@/components/ServerCard';
-import { Spinner } from '@/components/Spinner';
+import { StatePanel } from '@/components/StatePanel';
 import { POLLING_INTERVAL_DASHBOARD } from '@/lib/constants';
+import { LABEL_RETRY, MSG_ERROR_OCCURRED } from '@/lib/messages';
 import type { ApiResponse, ServerDetails } from '@/types';
 
 export default function Dashboard() {
@@ -43,56 +46,53 @@ export default function Dashboard() {
   }, [fetchServers]);
 
   if (loading) {
-    return (
-      <output
-        className="flex items-center justify-center min-h-[400px]"
-        aria-live="polite"
-        aria-busy="true"
-      >
-        <div className="text-center">
-          <Spinner size="lg" className="mx-auto mb-4" />
-          <p className="text-gray-400">サーバーを読み込み中...</p>
-        </div>
-      </output>
-    );
+    return <LoadingState message="サーバーを読み込み中..." />;
   }
 
   if (error) {
     return (
-      <div className="flex items-center justify-center min-h-[400px]" role="alert">
-        <div className="text-center">
-          <p className="text-red-400 mb-4">{error}</p>
-          <Button onClick={fetchServers}>再試行</Button>
-        </div>
-      </div>
+      <StatePanel
+        role="alert"
+        tone="danger"
+        icon={<AlertTriangle className="h-6 w-6" />}
+        title={MSG_ERROR_OCCURRED}
+        description={error}
+        actions={<Button onClick={fetchServers}>{LABEL_RETRY}</Button>}
+      />
     );
   }
 
+  const isEmpty = servers.length === 0;
+  const createButton = <Button onClick={() => router.push('/servers/new')}>新規作成</Button>;
+
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h2 className="text-2xl font-bold">ダッシュボード</h2>
-          <p className="text-gray-400 text-sm mt-1">{servers.length} 件のサーバー</p>
-        </div>
-        <div className="flex items-center gap-3">
-          <Link
-            href="/help"
-            className="flex items-center gap-1.5 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors"
-          >
-            <HelpCircle className="w-4 h-4" />
-            ヘルプ
-          </Link>
-          <Button onClick={() => router.push('/servers/new')}>新規作成</Button>
-        </div>
-      </div>
+      <PageHeader
+        title="ダッシュボード"
+        description={`${servers.length} 件のサーバー`}
+        actions={
+          <>
+            <Link
+              href="/help"
+              className="flex min-h-10 items-center gap-1.5 rounded-md px-3 text-sm text-fg-soft transition-colors hover:bg-raised hover:text-fg"
+            >
+              <HelpCircle aria-hidden="true" className="h-4 w-4" />
+              ヘルプ
+            </Link>
+            {!isEmpty && createButton}
+          </>
+        }
+      />
 
-      {servers.length === 0 ? (
-        <div className="text-center py-12 bg-gray-800/50 rounded-xl border border-gray-700">
-          <p className="text-gray-400">サーバーがまだ登録されていません</p>
-        </div>
+      {isEmpty ? (
+        <StatePanel
+          icon={<Server className="h-6 w-6" />}
+          title="サーバーがまだ登録されていません"
+          description="最初のサーバーを作成すると、ここで起動や停止ができます。"
+          actions={createButton}
+        />
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {servers.map((server) => (
             <ServerCard key={server.id} server={server} onRefresh={fetchServers} />
           ))}

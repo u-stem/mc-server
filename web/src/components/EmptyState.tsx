@@ -1,10 +1,14 @@
-'use client';
-
 interface EmptyStateProps {
   message: string;
   className?: string;
 }
 
 export function EmptyState({ message, className = '' }: EmptyStateProps) {
-  return <p className={`text-center py-4 text-gray-400 ${className}`}>{message}</p>;
+  return (
+    <p
+      className={`rounded-md border border-dashed border-line px-4 py-8 text-center text-sm text-fg-muted ${className}`}
+    >
+      {message}
+    </p>
+  );
 }

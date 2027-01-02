@@ -11,7 +11,9 @@ import { DEFAULT_PLUGIN_UPDATE_STATE } from '@/types';
 import { Button } from './Button';
 import { Card, CardContent, CardHeader } from './Card';
 import { Input } from './Input';
+import { Tag } from './Tag';
 import { useToast } from './Toast';
+import { Toggle } from './Toggle';
 
 interface PluginUpdateSettingsProps {
   serverId: string;
@@ -95,33 +97,31 @@ export function PluginUpdateSettings({ serverId, config, onSave }: PluginUpdateS
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
-        <div>
-          <h3 className="font-semibold">プラグイン更新チェック</h3>
-          <p className="text-sm text-gray-400 mt-1">Modrinthから最新バージョンをチェック</p>
-        </div>
-        <div className="flex gap-2">
-          <Button variant="secondary" onClick={handleCheckNow} loading={checking}>
-            今すぐチェック
-          </Button>
-          <Button onClick={handleSave} loading={saving} disabled={!hasChanges}>
-            保存
-          </Button>
-        </div>
-      </CardHeader>
+      <CardHeader
+        title="プラグイン更新チェック"
+        description="Modrinthから最新バージョンをチェック"
+        actions={
+          <div className="flex gap-2">
+            <Button variant="secondary" onClick={handleCheckNow} loading={checking}>
+              今すぐチェック
+            </Button>
+            <Button onClick={handleSave} loading={saving} disabled={!hasChanges}>
+              保存
+            </Button>
+          </div>
+        }
+      />
       <CardContent>
         <div className="space-y-6">
           {/* 更新状態表示 */}
           {updateState.lastCheckTime && (
-            <div className="p-4 bg-gray-800 rounded-lg">
-              <div className="flex items-center justify-between mb-3">
-                <p className="text-sm text-gray-400">
+            <div className="rounded-md border border-line bg-raised p-4">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <p className="text-sm text-fg-muted">
                   最終チェック: {new Date(updateState.lastCheckTime).toLocaleString('ja-JP')}
                 </p>
                 {availableUpdates.length > 0 && (
-                  <span className="px-2 py-1 bg-yellow-500/20 text-yellow-400 rounded text-xs">
-                    {availableUpdates.length}件の更新あり
-                  </span>
+                  <Tag tone="warning">{availableUpdates.length}件の更新あり</Tag>
                 )}
               </div>
 
@@ -130,45 +130,29 @@ export function PluginUpdateSettings({ serverId, config, onSave }: PluginUpdateS
                   {availableUpdates.map((update) => (
                     <div
                       key={update.pluginName}
-                      className="flex items-center justify-between text-sm p-2 bg-gray-700/50 rounded"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-sm bg-inset p-2.5 text-sm"
                     >
-                      <span className="font-medium">{update.pluginName}</span>
+                      <span className="min-w-0 font-medium wrap-anywhere">{update.pluginName}</span>
                       <span>
-                        <span className="text-gray-400">{update.currentVersion}</span>
+                        <span className="text-fg-muted">{update.currentVersion}</span>
                         <span className="mx-2">→</span>
-                        <span className="text-green-400">{update.latestVersion}</span>
+                        <span className="text-accent">{update.latestVersion}</span>
                       </span>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-sm text-gray-400">すべてのプラグインは最新です</p>
+                <p className="text-sm text-fg-muted">すべてのプラグインは最新です</p>
               )}
             </div>
           )}
 
           {/* 有効/無効トグル */}
-          <label className="flex items-center gap-3 cursor-pointer">
-            <div className="relative">
-              <input
-                type="checkbox"
-                checked={localConfig.enabled}
-                onChange={(e) => handleChange({ enabled: e.target.checked })}
-                className="sr-only peer"
-              />
-              <div
-                className={`w-12 h-6 rounded-full transition-colors ${
-                  localConfig.enabled ? 'bg-green-500' : 'bg-gray-600'
-                }`}
-              />
-              <div
-                className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow transition-transform ${
-                  localConfig.enabled ? 'translate-x-7' : 'translate-x-1'
-                }`}
-              />
-            </div>
-            <span className="font-medium">自動チェックを有効化</span>
-          </label>
+          <Toggle
+            label="自動チェックを有効化"
+            checked={localConfig.enabled}
+            onChange={(checked) => handleChange({ enabled: checked })}
+          />
 
           {localConfig.enabled && (
             <>
@@ -191,11 +175,10 @@ export function PluginUpdateSettings({ serverId, config, onSave }: PluginUpdateS
                   type="checkbox"
                   checked={localConfig.notifyOnUpdate}
                   onChange={(e) => handleChange({ notifyOnUpdate: e.target.checked })}
-                  className="w-4 h-4 rounded bg-gray-700 border-gray-600 text-green-500 focus:ring-green-500"
                 />
                 <div>
-                  <span className="font-medium">更新検出時に通知</span>
-                  <p className="text-sm text-gray-400">Discord通知が有効な場合に送信</p>
+                  <span className="text-sm font-medium">更新検出時に通知</span>
+                  <p className="text-xs text-fg-muted">Discord通知が有効な場合に送信</p>
                 </div>
               </label>
 

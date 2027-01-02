@@ -1,6 +1,7 @@
 'use client';
 
 import { type ReactNode, useState } from 'react';
+import { ChevronDown } from './Icons';
 
 interface AccordionProps {
   title: string;
@@ -12,25 +13,19 @@ export function Accordion({ title, defaultOpen = false, children }: AccordionPro
   const [isOpen, setIsOpen] = useState(defaultOpen);
 
   return (
-    <div className="border border-gray-700 rounded-lg overflow-hidden">
+    <div className="rounded-lg border border-line bg-surface">
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between p-4 bg-gray-800 hover:bg-gray-750 transition-colors text-left"
+        className="flex w-full items-center justify-between gap-3 rounded-lg px-4 py-3.5 text-left transition-colors hover:bg-raised sm:px-5"
         aria-expanded={isOpen}
       >
-        <span className="font-semibold text-gray-100">{title}</span>
-        <svg
-          className={`w-5 h-5 text-gray-400 transition-transform ${isOpen ? 'rotate-180' : ''}`}
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          aria-hidden="true"
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-        </svg>
+        <span className="text-sm font-semibold">{title}</span>
+        <ChevronDown
+          className={`h-4 w-4 shrink-0 text-fg-muted transition-transform ${isOpen ? 'rotate-180' : ''}`}
+        />
       </button>
-      {isOpen && <div className="p-4 bg-gray-800/50 border-t border-gray-700">{children}</div>}
+      {isOpen && <div className="border-t border-line p-4 sm:p-5">{children}</div>}
     </div>
   );
 }
@@ -41,5 +36,5 @@ interface AccordionGroupProps {
 }
 
 export function AccordionGroup({ children, className = '' }: AccordionGroupProps) {
-  return <div className={`space-y-3 ${className}`}>{children}</div>;
+  return <div className={`space-y-2 ${className}`}>{children}</div>;
 }

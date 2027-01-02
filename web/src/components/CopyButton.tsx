@@ -2,14 +2,14 @@
 
 import { useCallback, useState } from 'react';
 import { UI_COPY_FEEDBACK_MS } from '@/lib/constants';
+import { Check, Copy } from './Icons';
 
 interface CopyButtonProps {
   text: string;
   className?: string;
-  size?: 'sm' | 'md';
 }
 
-export function CopyButton({ text, className = '', size = 'sm' }: CopyButtonProps) {
+export function CopyButton({ text, className = '' }: CopyButtonProps) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = useCallback(async () => {
@@ -22,48 +22,18 @@ export function CopyButton({ text, className = '', size = 'sm' }: CopyButtonProp
     }
   }, [text]);
 
-  const sizeClass = size === 'sm' ? 'w-4 h-4' : 'w-5 h-5';
-  const paddingClass = size === 'sm' ? 'p-1' : 'p-1.5';
-
   return (
     <button
       type="button"
       onClick={handleCopy}
-      className={`
-        ${paddingClass} rounded
-        text-gray-400 hover:text-gray-200
-        hover:bg-gray-700 transition-colors
-        focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500
-        ${className}
-      `}
+      className={`rounded-sm p-1.5 text-fg-muted transition-colors hover:bg-raised hover:text-fg ${className}`}
       title={copied ? 'コピーしました' : 'コピー'}
       aria-label={copied ? 'コピーしました' : 'クリップボードにコピー'}
     >
       {copied ? (
-        <svg
-          className={`${sizeClass} text-green-400`}
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          aria-hidden="true"
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-        </svg>
+        <Check aria-hidden="true" className="h-4 w-4 text-accent" />
       ) : (
-        <svg
-          className={sizeClass}
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          aria-hidden="true"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
-          />
-        </svg>
+        <Copy aria-hidden="true" className="h-4 w-4" />
       )}
     </button>
   );

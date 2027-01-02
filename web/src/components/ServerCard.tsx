@@ -1,18 +1,28 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { UI_ACTION_DELAY_MS } from '@/lib/constants';
 import type { ServerDetails } from '@/types';
 import { Button } from './Button';
-import { Card, CardContent, CardHeader } from './Card';
+import { Card } from './Card';
 import { ConfirmDialog } from './ConfirmDialog';
 import { StatusBadge } from './StatusBadge';
+import { StatValue } from './StatValue';
 import { useToast } from './Toast';
 
 interface ServerCardProps {
   server: ServerDetails;
   onRefresh: () => void;
+}
+
+function CardStat({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-xs text-fg-muted">{label}</dt>
+      <dd className="mt-0.5 text-sm text-fg-soft tabular-nums wrap-anywhere">{children}</dd>
+    </div>
+  );
 }
 
 export function ServerCard({ server, onRefresh }: ServerCardProps) {
@@ -58,56 +68,18 @@ export function ServerCard({ server, onRefresh }: ServerCardProps) {
 
   return (
     <>
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-green-600/20 rounded-lg flex items-center justify-center">
-              <svg
-                className="w-5 h-5 text-green-400"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2"
-                />
-              </svg>
-            </div>
-            <div>
-              <h3 className="font-semibold text-lg">{server.name}</h3>
-              <p className="text-sm text-gray-400">
-                {server.type} {server.version}
-              </p>
-            </div>
+      <Card as="article" className="flex flex-col">
+        <div className="flex flex-1 flex-col p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <StatusBadge running={server.status.running} />
+            <p className="text-sm text-fg-muted">
+              {server.type} {server.version}
+            </p>
           </div>
-          <StatusBadge running={server.status.running} />
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-2 gap-4 mb-4">
-            <div>
-              <p className="text-xs text-gray-500 uppercase tracking-wide">ポート</p>
-              <p className="text-sm font-mono">{server.port}</p>
-            </div>
-            <div>
-              <p className="text-xs text-gray-500 uppercase tracking-wide">プレイヤー</p>
-              <p className="text-sm">
-                {server.status.players.online} / {server.maxPlayers}
-              </p>
-            </div>
-            <div>
-              <p className="text-xs text-gray-500 uppercase tracking-wide">メモリ</p>
-              <p className="text-sm font-mono">{server.memory}</p>
-            </div>
-            <div>
-              <p className="text-xs text-gray-500 uppercase tracking-wide">稼働時間</p>
-              <p className="text-sm">{server.status.uptime || '-'}</p>
-            </div>
-          </div>
-          <div className="flex gap-2">
+          <h3 className="mt-3 mb-5 text-xl leading-snug font-semibold wrap-anywhere">
+            {server.name}
+          </h3>
+          <div className="mt-auto grid grid-cols-2 gap-2">
             {server.status.running ? (
               <Button
                 variant="danger"
@@ -127,11 +99,21 @@ export function ServerCard({ server, onRefresh }: ServerCardProps) {
                 起動
               </Button>
             )}
-            <Button variant="ghost" onClick={() => router.push(`/servers/${server.id}`)}>
+            <Button variant="secondary" onClick={() => router.push(`/servers/${server.id}`)}>
               詳細
             </Button>
           </div>
-        </CardContent>
+        </div>
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-t border-line px-5 py-4">
+          <CardStat label="ポート">{server.port}</CardStat>
+          <CardStat label="プレイヤー">
+            {server.status.players.online} / {server.maxPlayers}
+          </CardStat>
+          <CardStat label="メモリ">{server.memory}</CardStat>
+          <CardStat label="稼働時間">
+            <StatValue value={server.status.uptime} />
+          </CardStat>
+        </dl>
       </Card>
 
       <ConfirmDialog

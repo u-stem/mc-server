@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { EXTERNAL_URLS, PLUGIN_DOCS } from '@/lib/constants';
-import { MSG_DRAG_DROP_JAR, MSG_LOADING, MSG_NO_PLUGINS } from '@/lib/messages';
+import { MSG_DRAG_DROP_JAR, MSG_NO_PLUGINS } from '@/lib/messages';
 import { formatDate, formatFilename, formatSize, isJarFile } from '@/lib/utils';
 import type { ApiResponse, PluginInfo } from '@/types';
 import { Alert } from './Alert';
@@ -10,7 +10,14 @@ import { Button } from './Button';
 import { Card, CardContent, CardHeader } from './Card';
 import { InlineCode } from './CodeBlock';
 import { ConfirmDialog } from './ConfirmDialog';
+import { DropZone } from './DropZone';
 import { EmptyState } from './EmptyState';
+import { Check, Plug } from './Icons';
+import { ListRow } from './ListRow';
+import { LoadingState } from './LoadingState';
+import { Tag } from './Tag';
+import { TextLink } from './TextLink';
+import { ToggleTrack } from './Toggle';
 
 // おすすめプラグインの定義（クライアント側用）
 const RECOMMENDED_PLUGINS = [
@@ -236,32 +243,34 @@ export function PluginManager({ serverId, serverRunning = false }: PluginManager
   return (
     <>
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <div>
-            <h3 className="font-semibold text-lg">プラグイン管理</h3>
-            <p className="text-sm text-gray-400 mt-1">
+        <CardHeader
+          title="プラグイン管理"
+          description={
+            <>
               {plugins.length} 件のプラグイン（{plugins.filter((p) => p.enabled).length} 件有効）
-            </p>
-          </div>
-          <div>
-            <input
-              ref={fileInputRef}
-              id="plugin-file-input"
-              type="file"
-              accept=".jar"
-              multiple
-              className="hidden"
-              onChange={(e) => handleUpload(e.target.files)}
-            />
-            <Button
-              onClick={() => fileInputRef.current?.click()}
-              loading={uploading}
-              disabled={uploading}
-            >
-              プラグインをアップロード
-            </Button>
-          </div>
-        </CardHeader>
+            </>
+          }
+          actions={
+            <div>
+              <input
+                ref={fileInputRef}
+                id="plugin-file-input"
+                type="file"
+                accept=".jar"
+                multiple
+                className="hidden"
+                onChange={(e) => handleUpload(e.target.files)}
+              />
+              <Button
+                onClick={() => fileInputRef.current?.click()}
+                loading={uploading}
+                disabled={uploading}
+              >
+                プラグインをアップロード
+              </Button>
+            </div>
+          }
+        />
         <CardContent>
           {serverRunning && (
             <Alert variant="warning">
@@ -271,127 +280,64 @@ export function PluginManager({ serverId, serverRunning = false }: PluginManager
 
           {error && <Alert variant="error">{error}</Alert>}
 
-          <label
+          <DropZone
             htmlFor="plugin-file-input"
+            active={isDragOver}
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
-            className={`block mb-4 border-2 border-dashed rounded-lg p-6 text-center transition-colors cursor-pointer ${
-              isDragOver
-                ? 'border-green-500 bg-green-900/20'
-                : 'border-gray-600 hover:border-gray-500'
-            }`}
           >
-            <p className="text-gray-400 text-sm">{MSG_DRAG_DROP_JAR}</p>
-            <p className="text-gray-500 text-xs mt-2">
-              プラグインは{' '}
-              <a
-                href={EXTERNAL_URLS.HANGAR}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-green-400 hover:text-green-300 hover:underline"
-              >
-                Hangar
-              </a>{' '}
-              や{' '}
-              <a
-                href={EXTERNAL_URLS.SPIGOT_MC}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-green-400 hover:text-green-300 hover:underline"
-              >
-                SpigotMC
-              </a>{' '}
-              や{' '}
-              <a
-                href={EXTERNAL_URLS.MODRINTH_PLUGINS}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-green-400 hover:text-green-300 hover:underline"
-              >
-                Modrinth
-              </a>{' '}
+            <p className="text-fg-soft">{MSG_DRAG_DROP_JAR}</p>
+            <p className="mt-2 text-xs">
+              プラグインは <TextLink href={EXTERNAL_URLS.HANGAR}>Hangar</TextLink> や{' '}
+              <TextLink href={EXTERNAL_URLS.SPIGOT_MC}>SpigotMC</TextLink> や{' '}
+              <TextLink href={EXTERNAL_URLS.MODRINTH_PLUGINS}>Modrinth</TextLink>{' '}
               からダウンロードできます
             </p>
-          </label>
+          </DropZone>
 
           {loading ? (
-            <EmptyState message={MSG_LOADING} />
+            <LoadingState compact />
           ) : plugins.length === 0 ? (
             <EmptyState message={MSG_NO_PLUGINS} />
           ) : (
             <ul className="space-y-2">
               {plugins.map((plugin) => (
-                <li
+                <ListRow
                   key={plugin.filename}
-                  className={`flex items-center justify-between p-3 rounded-lg transition-colors ${
-                    plugin.enabled ? 'bg-gray-700/50' : 'bg-gray-800/50 opacity-60'
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <div
-                      className={`w-10 h-10 rounded-lg flex items-center justify-center ${
-                        plugin.enabled ? 'bg-blue-600/20' : 'bg-gray-600/20'
-                      }`}
-                    >
-                      <svg
-                        className={`w-5 h-5 ${plugin.enabled ? 'text-blue-400' : 'text-gray-400'}`}
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                        aria-hidden="true"
+                  icon={<Plug />}
+                  title={formatFilename(plugin.filename)}
+                  muted={!plugin.enabled}
+                  meta={
+                    <>
+                      {formatDate(plugin.modifiedAt)} · {formatSize(plugin.size)}
+                    </>
+                  }
+                  actions={
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => handleToggle(plugin.filename)}
+                        disabled={toggling === plugin.filename}
+                        className="rounded-full disabled:opacity-50"
+                        title={plugin.enabled ? '無効にする' : '有効にする'}
                       >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M13 10V3L4 14h7v7l9-11h-7z"
-                        />
-                      </svg>
-                    </div>
-                    <div>
-                      <p className="font-medium text-sm">{formatFilename(plugin.filename)}</p>
-                      <p className="text-xs text-gray-400">
-                        {formatDate(plugin.modifiedAt)} · {formatSize(plugin.size)}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => handleToggle(plugin.filename)}
-                      disabled={toggling === plugin.filename}
-                      className={`relative w-12 h-6 rounded-full transition-colors ${
-                        plugin.enabled ? 'bg-green-600' : 'bg-gray-600'
-                      } ${toggling === plugin.filename ? 'opacity-50' : ''}`}
-                      title={plugin.enabled ? '無効にする' : '有効にする'}
-                    >
-                      <span
-                        className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-transform ${
-                          plugin.enabled ? 'translate-x-7' : 'translate-x-1'
-                        }`}
-                      />
-                    </button>
-                    <Button
-                      variant="ghost"
-                      onClick={() => setDeleteTarget(plugin.filename)}
-                      className="text-red-400 hover:text-red-300 hover:bg-red-900/20"
-                    >
-                      削除
-                    </Button>
-                  </div>
-                </li>
+                        <ToggleTrack checked={plugin.enabled} />
+                      </button>
+                      <Button variant="danger" onClick={() => setDeleteTarget(plugin.filename)}>
+                        削除
+                      </Button>
+                    </>
+                  }
+                />
               ))}
             </ul>
           )}
         </CardContent>
       </Card>
 
-      <Card className="mt-6">
-        <CardHeader>
-          <h3 className="font-semibold text-lg">おすすめプラグイン</h3>
-          <p className="text-sm text-gray-400 mt-1">ワンクリックでインストールできます</p>
-        </CardHeader>
+      <Card className="mt-4">
+        <CardHeader title="おすすめプラグイン" description="ワンクリックでインストールできます" />
         <CardContent>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {RECOMMENDED_PLUGINS.map((plugin) => {
@@ -399,57 +345,34 @@ export function PluginManager({ serverId, serverRunning = false }: PluginManager
               return (
                 <div
                   key={plugin.id}
-                  className={`p-4 rounded-lg border transition-colors ${
-                    installed
-                      ? 'bg-gray-700/50 border-green-700/50'
-                      : 'bg-gray-700/30 border-gray-700'
+                  className={`flex h-full flex-col rounded-md border bg-raised p-4 ${
+                    installed ? 'border-accent/40' : 'border-line'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <h4 className="font-medium text-sm">{plugin.name}</h4>
-                        <span
-                          className={`text-xs px-1.5 py-0.5 rounded ${
-                            plugin.category === 'performance'
-                              ? 'bg-green-900/50 text-green-400'
-                              : plugin.category === 'crossplay'
-                                ? 'bg-purple-900/50 text-purple-400'
-                                : 'bg-blue-900/50 text-blue-400'
-                          }`}
-                        >
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h4 className="text-sm font-semibold">{plugin.name}</h4>
+                        <Tag>
                           {plugin.category === 'performance'
                             ? 'パフォーマンス'
                             : plugin.category === 'crossplay'
                               ? 'クロスプレイ'
                               : '管理'}
-                        </span>
+                        </Tag>
                       </div>
-                      <p className="text-xs text-gray-400 mt-1">{plugin.description}</p>
+                      <p className="text-xs text-fg-muted mt-1">{plugin.description}</p>
                     </div>
                   </div>
 
                   {installed ? (
                     <div className="mt-3 space-y-2">
-                      <div className="flex items-center gap-1 text-xs text-green-400">
-                        <svg
-                          className="w-4 h-4"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                          aria-hidden="true"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M5 13l4 4L19 7"
-                          />
-                        </svg>
+                      <div className="flex items-center gap-1 text-xs text-accent">
+                        <Check aria-hidden="true" className="h-4 w-4" />
                         インストール済み
                       </div>
-                      <div className="pt-2 border-t border-gray-600">
-                        <p className="text-xs text-gray-500 mb-1">主なコマンド:</p>
+                      <div className="pt-2 border-t border-line">
+                        <p className="text-xs text-fg-muted mb-1">主なコマンド:</p>
                         <div className="flex flex-wrap gap-1">
                           {plugin.commands.slice(0, 2).map((cmd) => (
                             <InlineCode key={cmd} className="text-xs">
@@ -457,32 +380,13 @@ export function PluginManager({ serverId, serverRunning = false }: PluginManager
                             </InlineCode>
                           ))}
                         </div>
-                        <a
-                          href={plugin.docsUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-xs text-green-400 hover:text-green-300 hover:underline mt-2"
-                        >
-                          ドキュメントを見る
-                          <svg
-                            className="w-3 h-3"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                            aria-hidden="true"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-                            />
-                          </svg>
-                        </a>
+                        <p className="mt-2 text-xs">
+                          <TextLink href={plugin.docsUrl}>ドキュメントを見る</TextLink>
+                        </p>
                       </div>
                     </div>
                   ) : (
-                    <div className="mt-3">
+                    <div className="mt-auto pt-4">
                       <Button
                         variant="secondary"
                         onClick={() => handleInstallRecommended(plugin.id)}
@@ -497,16 +401,8 @@ export function PluginManager({ serverId, serverRunning = false }: PluginManager
               );
             })}
           </div>
-          <p className="text-xs text-gray-500 mt-4">
-            プラグインは{' '}
-            <a
-              href={EXTERNAL_URLS.MODRINTH_PLUGINS}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-green-400 hover:underline"
-            >
-              Modrinth
-            </a>{' '}
+          <p className="text-xs text-fg-muted mt-4">
+            プラグインは <TextLink href={EXTERNAL_URLS.MODRINTH_PLUGINS}>Modrinth</TextLink>{' '}
             からダウンロードされます
           </p>
         </CardContent>

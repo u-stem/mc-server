@@ -5,45 +5,33 @@ import type { ServerDetails } from '@/types';
 import { isBedrockServer, isModServer } from '@/types';
 import { Accordion, AccordionGroup } from './Accordion';
 import { CodeBlock } from './CodeBlock';
+import { TextLink } from './TextLink';
 
 interface HelpPageProps {
   server: ServerDetails;
 }
 
 function StepList({ children }: { children: React.ReactNode }) {
-  return <ol className="space-y-3 text-sm text-gray-300">{children}</ol>;
+  return <ol className="space-y-3 text-sm text-fg-soft">{children}</ol>;
 }
 
 function Step({ number, children }: { number: number; children: React.ReactNode }) {
   return (
     <li className="flex gap-3">
-      <span className="flex-shrink-0 w-5 h-5 rounded-full bg-gray-600 text-gray-200 text-xs flex items-center justify-center">
+      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-sm border border-line-strong font-mono text-xs text-fg-soft">
         {number}
       </span>
-      <div className="pt-0.5">{children}</div>
+      <div className="min-w-0 flex-1 pt-0.5">{children}</div>
     </li>
   );
 }
 
 function Note({ children }: { children: React.ReactNode }) {
-  return <p className="text-xs text-gray-500 mt-1">{children}</p>;
-}
-
-function ExternalLink({ href, children }: { href: string; children: React.ReactNode }) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="text-green-400 hover:text-green-300"
-    >
-      {children} ↗
-    </a>
-  );
+  return <p className="text-xs text-fg-muted mt-1">{children}</p>;
 }
 
 function SectionHeading({ children }: { children: React.ReactNode }) {
-  return <h4 className="font-medium text-gray-200 mb-3">{children}</h4>;
+  return <h4 className="font-medium text-fg mb-3">{children}</h4>;
 }
 
 export function HelpPage({ server }: HelpPageProps) {
@@ -55,11 +43,11 @@ export function HelpPage({ server }: HelpPageProps) {
     <div className="space-y-6">
       {/* Bedrock サーバーの説明 */}
       {isBedrock && (
-        <div className="p-4 bg-gray-800/50 rounded-lg border border-gray-700">
-          <p className="text-sm text-gray-300 mb-2">
+        <div className="rounded-lg border border-line bg-surface p-4 sm:p-5">
+          <p className="text-sm text-fg-soft mb-2">
             統合版（Bedrock Edition）専用サーバーです。以下から接続できます:
           </p>
-          <ul className="list-disc list-inside text-sm text-gray-400 space-y-1">
+          <ul className="list-disc list-inside text-sm text-fg-muted space-y-1">
             <li>スマートフォン（iOS / Android）</li>
             <li>Nintendo Switch / Xbox / PlayStation</li>
             <li>Windows 10/11（Bedrock版）</li>
@@ -70,7 +58,7 @@ export function HelpPage({ server }: HelpPageProps) {
 
       {/* 接続方法 */}
       <div className="space-y-3">
-        <h3 className="font-semibold text-lg px-1">接続方法</h3>
+        <h3 className="text-lg font-semibold">接続方法</h3>
 
         <AccordionGroup>
           {isBedrock ? (
@@ -83,7 +71,7 @@ export function HelpPage({ server }: HelpPageProps) {
                     <Step number={2}>「サーバーを追加」をタップ</Step>
                     <Step number={3}>
                       サーバー情報を入力して「保存」
-                      <CodeBlock>{`サーバー名: ${server.name}\nアドレス: ${tailscaleIp || 'サーバーIP'}\nポート: ${server.port}`}</CodeBlock>
+                      <CodeBlock className="mt-2">{`サーバー名: ${server.name}\nアドレス: ${tailscaleIp || 'サーバーIP'}\nポート: ${server.port}`}</CodeBlock>
                     </Step>
                     <Step number={4}>追加したサーバーを選択して接続</Step>
                   </StepList>
@@ -91,7 +79,7 @@ export function HelpPage({ server }: HelpPageProps) {
 
                 <div>
                   <SectionHeading>Nintendo Switch / Xbox / PlayStation</SectionHeading>
-                  <p className="text-sm text-gray-400">
+                  <p className="text-sm text-fg-muted">
                     コンソール版では外部サーバーへの直接接続が制限されています。BedrockConnectやPhantomなどのツールが必要です。
                   </p>
                 </div>
@@ -103,7 +91,7 @@ export function HelpPage({ server }: HelpPageProps) {
                     <Step number={2}>「サーバーを追加」をクリック</Step>
                     <Step number={3}>
                       サーバーアドレスとポートを入力
-                      <CodeBlock>{`${tailscaleIp || 'サーバーIP'}:${server.port}`}</CodeBlock>
+                      <CodeBlock className="mt-2">{`${tailscaleIp || 'サーバーIP'}:${server.port}`}</CodeBlock>
                     </Step>
                     <Step number={4}>「保存」してサーバーを選択</Step>
                   </StepList>
@@ -119,7 +107,7 @@ export function HelpPage({ server }: HelpPageProps) {
                 <Step number={2}>「マルチプレイ」→「サーバーを追加」</Step>
                 <Step number={3}>
                   サーバーアドレスを入力して「完了」
-                  <CodeBlock>{`localhost:${server.port}`}</CodeBlock>
+                  <CodeBlock className="mt-2">{`localhost:${server.port}`}</CodeBlock>
                 </Step>
                 <Step number={4}>サーバーを選択して接続</Step>
               </StepList>
@@ -131,13 +119,13 @@ export function HelpPage({ server }: HelpPageProps) {
             defaultOpen={!isBedrock}
           >
             <div className="space-y-6">
-              <p className="text-sm text-gray-400">
+              <p className="text-sm text-fg-muted">
                 Tailscaleを使うと、ポート開放なしで安全にゲストとプレイできます。
               </p>
 
               {tailscaleIp && (
-                <div className="p-3 bg-gray-800 rounded-lg">
-                  <p className="text-xs text-gray-500 mb-1">サーバーアドレス</p>
+                <div className="rounded-md border border-line bg-raised p-3.5">
+                  <p className="text-xs text-fg-muted mb-1">サーバーアドレス</p>
                   <CodeBlock>{`${tailscaleIp}:${server.port}`}</CodeBlock>
                 </div>
               )}
@@ -147,18 +135,16 @@ export function HelpPage({ server }: HelpPageProps) {
                 <SectionHeading>ホスト側の準備</SectionHeading>
                 <StepList>
                   <Step number={1}>
-                    <ExternalLink href="https://tailscale.com/">Tailscale</ExternalLink>
+                    <TextLink href="https://tailscale.com/">Tailscale</TextLink>
                     でアカウント作成、サーバーPCにインストール
                   </Step>
                   <Step number={2}>
-                    <ExternalLink href="https://login.tailscale.com/admin/users">
-                      管理画面
-                    </ExternalLink>
+                    <TextLink href="https://login.tailscale.com/admin/users">管理画面</TextLink>
                     で「Invite external users」からゲストを招待
                   </Step>
                   <Step number={3}>
                     TailscaleのIPを確認
-                    <CodeBlock>tailscale ip -4</CodeBlock>
+                    <CodeBlock className="mt-2">tailscale ip -4</CodeBlock>
                     <Note>100.x.x.x 形式のIPが表示されます</Note>
                   </Step>
                   <Step number={4}>
@@ -172,12 +158,12 @@ export function HelpPage({ server }: HelpPageProps) {
               {isBedrock ? (
                 <div className="space-y-4">
                   <SectionHeading>ゲスト側の準備</SectionHeading>
-                  <p className="text-sm text-gray-400 mb-3">
+                  <p className="text-sm text-fg-muted mb-3">
                     招待メールのリンクからアカウントを作成してください。tailscale.comから直接登録すると別ネットワークになります。
                   </p>
 
                   <div>
-                    <p className="text-sm font-medium text-gray-300 mb-2">
+                    <p className="text-sm font-medium text-fg-soft mb-2">
                       スマートフォン / タブレット / Windows
                     </p>
                     <StepList>
@@ -186,7 +172,7 @@ export function HelpPage({ server }: HelpPageProps) {
                       <Step number={3}>「Connected」を確認</Step>
                       <Step number={4}>
                         Minecraft →「遊ぶ」→「サーバー」→「サーバーを追加」
-                        <CodeBlock>
+                        <CodeBlock className="mt-2">
                           {`アドレス: ${tailscaleIp || '[サーバーIP]'}\nポート: ${server.port}`}
                         </CodeBlock>
                       </Step>
@@ -194,22 +180,22 @@ export function HelpPage({ server }: HelpPageProps) {
                   </div>
 
                   <div>
-                    <p className="text-sm font-medium text-gray-300 mb-2">
+                    <p className="text-sm font-medium text-fg-soft mb-2">
                       Nintendo Switch / PlayStation / Xbox
                     </p>
-                    <p className="text-sm text-gray-400 mb-2">
+                    <p className="text-sm text-fg-muted mb-2">
                       コンソール版はTailscaleをインストールできないため、別の方法が必要です。
                     </p>
-                    <div className="space-y-2 text-sm text-gray-400">
-                      <div className="p-3 bg-gray-800/50 rounded-lg">
-                        <p className="font-medium text-gray-300">BedrockConnect（DNS方式）</p>
+                    <div className="space-y-2 text-sm text-fg-muted">
+                      <div className="rounded-md border border-line bg-raised p-3.5">
+                        <p className="font-medium text-fg-soft">BedrockConnect（DNS方式）</p>
                         <p className="mt-1">
                           コンソールのDNS設定を変更し、「特集サーバー」経由で接続。
                           ホスト側でTailscaleサブネットルーターの設定が必要です。
                         </p>
                       </div>
-                      <div className="p-3 bg-gray-800/50 rounded-lg">
-                        <p className="font-medium text-gray-300">BedrockTogether（PS/Xboxのみ）</p>
+                      <div className="rounded-md border border-line bg-raised p-3.5">
+                        <p className="font-medium text-fg-soft">BedrockTogether（PS/Xboxのみ）</p>
                         <p className="mt-1">
                           ゲストのスマートフォンにTailscale + BedrockTogetherアプリをインストール。
                           コンソールとスマホを同じWi-Fiに接続し、LANゲームとして表示させます。
@@ -222,7 +208,7 @@ export function HelpPage({ server }: HelpPageProps) {
               ) : (
                 <div>
                   <SectionHeading>ゲスト側の準備</SectionHeading>
-                  <p className="text-sm text-gray-400 mb-3">
+                  <p className="text-sm text-fg-muted mb-3">
                     招待メールのリンクからアカウントを作成してください。tailscale.comから直接登録すると別ネットワークになります。
                   </p>
                   <StepList>
@@ -231,7 +217,7 @@ export function HelpPage({ server }: HelpPageProps) {
                     <Step number={3}>「Connected」を確認</Step>
                     <Step number={4}>
                       Minecraft →「マルチプレイ」→「サーバーを追加」
-                      <CodeBlock>
+                      <CodeBlock className="mt-2">
                         {tailscaleIp
                           ? `${tailscaleIp}:${server.port}`
                           : `[サーバーのTailscale IP]:${server.port}`}
@@ -246,7 +232,7 @@ export function HelpPage({ server }: HelpPageProps) {
                 <SectionHeading>ホワイトリストに追加</SectionHeading>
                 {isBedrock ? (
                   <>
-                    <p className="text-sm text-gray-400">
+                    <p className="text-sm text-fg-muted">
                       ゲストのXboxゲーマータグ（またはMicrosoftアカウント名）をホワイトリストに追加してください。
                     </p>
                     <Note>
@@ -257,7 +243,7 @@ export function HelpPage({ server }: HelpPageProps) {
                   </>
                 ) : (
                   <>
-                    <p className="text-sm text-gray-400">
+                    <p className="text-sm text-fg-muted">
                       ゲストのJavaプロファイル名をホワイトリストに追加してください。
                     </p>
                     <Note>
@@ -272,22 +258,22 @@ export function HelpPage({ server }: HelpPageProps) {
               <div>
                 <SectionHeading>トラブルシューティング</SectionHeading>
                 <div className="space-y-2 text-sm">
-                  <div className="p-3 bg-gray-800/50 rounded-lg">
-                    <p className="font-medium text-gray-300">pingが通らない</p>
-                    <p className="text-gray-500 mt-1">
+                  <div className="rounded-md border border-line bg-raised p-3.5">
+                    <p className="font-medium text-fg-soft">pingが通らない</p>
+                    <p className="text-fg-muted mt-1">
                       ゲストがTailscaleで「Connected」か確認。管理画面のUsersでも確認できます。
                     </p>
                   </div>
-                  <div className="p-3 bg-gray-800/50 rounded-lg">
-                    <p className="font-medium text-gray-300">pingは通るが接続できない</p>
-                    <p className="text-gray-500 mt-1">
+                  <div className="rounded-md border border-line bg-raised p-3.5">
+                    <p className="font-medium text-fg-soft">pingは通るが接続できない</p>
+                    <p className="text-fg-muted mt-1">
                       アドレスにポート番号（:{server.port}
                       ）が含まれているか確認。サーバー起動中か、ファイアウォール設定も確認。
                     </p>
                   </div>
-                  <div className="p-3 bg-gray-800/50 rounded-lg">
-                    <p className="font-medium text-gray-300">「Connection throttled」エラー</p>
-                    <p className="text-gray-500 mt-1">1〜2分待ってから再接続してください。</p>
+                  <div className="rounded-md border border-line bg-raised p-3.5">
+                    <p className="font-medium text-fg-soft">「Connection throttled」エラー</p>
+                    <p className="text-fg-muted mt-1">1〜2分待ってから再接続してください。</p>
                   </div>
                 </div>
               </div>
@@ -297,7 +283,7 @@ export function HelpPage({ server }: HelpPageProps) {
           {showModInfo && (
             <Accordion title="Mod環境のセットアップ">
               <div className="space-y-4">
-                <p className="text-sm text-gray-400">
+                <p className="text-sm text-fg-muted">
                   サーバーは {server.type} ({server.version})
                   で動作しています。クライアントにも同じ環境が必要です。
                 </p>
@@ -305,9 +291,9 @@ export function HelpPage({ server }: HelpPageProps) {
                 {server.type === 'FABRIC' && (
                   <StepList>
                     <Step number={1}>
-                      <ExternalLink href="https://fabricmc.net/use/installer/">
+                      <TextLink href="https://fabricmc.net/use/installer/">
                         Fabric Installer
-                      </ExternalLink>
+                      </TextLink>
                       をダウンロード・実行
                     </Step>
                     <Step number={2}>
@@ -320,9 +306,7 @@ export function HelpPage({ server }: HelpPageProps) {
                 {server.type === 'FORGE' && (
                   <StepList>
                     <Step number={1}>
-                      <ExternalLink href="https://files.minecraftforge.net/">
-                        Minecraft Forge
-                      </ExternalLink>
+                      <TextLink href="https://files.minecraftforge.net/">Minecraft Forge</TextLink>
                       から {server.version} 用をダウンロード
                     </Step>
                     <Step number={2}>インストーラーを実行し「Install client」を選択</Step>
@@ -333,7 +317,7 @@ export function HelpPage({ server }: HelpPageProps) {
                 {server.type === 'NEOFORGE' && (
                   <StepList>
                     <Step number={1}>
-                      <ExternalLink href="https://neoforged.net/">NeoForge</ExternalLink>
+                      <TextLink href="https://neoforged.net/">NeoForge</TextLink>
                       から {server.version} 用をダウンロード
                     </Step>
                     <Step number={2}>インストーラーを実行し「Install client」を選択</Step>
@@ -344,9 +328,7 @@ export function HelpPage({ server }: HelpPageProps) {
                 {server.type === 'QUILT' && (
                   <StepList>
                     <Step number={1}>
-                      <ExternalLink href="https://quiltmc.org/en/install/">
-                        Quilt Installer
-                      </ExternalLink>
+                      <TextLink href="https://quiltmc.org/en/install/">Quilt Installer</TextLink>
                       をダウンロード・実行
                     </Step>
                     <Step number={2}>

@@ -2,14 +2,20 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { EXTERNAL_URLS } from '@/lib/constants';
-import { MSG_DRAG_DROP_JAR, MSG_LOADING, MSG_NO_MODS } from '@/lib/messages';
+import { MSG_DRAG_DROP_JAR, MSG_NO_MODS } from '@/lib/messages';
 import { formatDate, formatFilename, formatSize, isJarFile } from '@/lib/utils';
 import type { ApiResponse, ModInfo } from '@/types';
 import { Alert } from './Alert';
 import { Button } from './Button';
 import { Card, CardContent, CardHeader } from './Card';
 import { ConfirmDialog } from './ConfirmDialog';
+import { DropZone } from './DropZone';
 import { EmptyState } from './EmptyState';
+import { Blocks } from './Icons';
+import { ListRow } from './ListRow';
+import { LoadingState } from './LoadingState';
+import { TextLink } from './TextLink';
+import { ToggleTrack } from './Toggle';
 
 interface ModManagerProps {
   serverId: string;
@@ -155,32 +161,34 @@ export function ModManager({ serverId, serverRunning = false }: ModManagerProps)
   return (
     <>
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <div>
-            <h3 className="font-semibold text-lg">Mod管理</h3>
-            <p className="text-sm text-gray-400 mt-1">
+        <CardHeader
+          title="Mod管理"
+          description={
+            <>
               {mods.length} 件のMod（{mods.filter((m) => m.enabled).length} 件有効）
-            </p>
-          </div>
-          <div>
-            <input
-              ref={fileInputRef}
-              id="mod-file-input"
-              type="file"
-              accept=".jar"
-              multiple
-              className="hidden"
-              onChange={(e) => handleUpload(e.target.files)}
-            />
-            <Button
-              onClick={() => fileInputRef.current?.click()}
-              loading={uploading}
-              disabled={uploading}
-            >
-              Modをアップロード
-            </Button>
-          </div>
-        </CardHeader>
+            </>
+          }
+          actions={
+            <div>
+              <input
+                ref={fileInputRef}
+                id="mod-file-input"
+                type="file"
+                accept=".jar"
+                multiple
+                className="hidden"
+                onChange={(e) => handleUpload(e.target.files)}
+              />
+              <Button
+                onClick={() => fileInputRef.current?.click()}
+                loading={uploading}
+                disabled={uploading}
+              >
+                Modをアップロード
+              </Button>
+            </div>
+          }
+        />
         <CardContent>
           {serverRunning && (
             <Alert variant="warning">
@@ -190,107 +198,55 @@ export function ModManager({ serverId, serverRunning = false }: ModManagerProps)
 
           {error && <Alert variant="error">{error}</Alert>}
 
-          <label
+          <DropZone
             htmlFor="mod-file-input"
+            active={isDragOver}
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
-            className={`block mb-4 border-2 border-dashed rounded-lg p-6 text-center transition-colors cursor-pointer ${
-              isDragOver
-                ? 'border-green-500 bg-green-900/20'
-                : 'border-gray-600 hover:border-gray-500'
-            }`}
           >
-            <p className="text-gray-400 text-sm">{MSG_DRAG_DROP_JAR}</p>
-            <p className="text-gray-500 text-xs mt-2">
-              Modは{' '}
-              <a
-                href={EXTERNAL_URLS.MODRINTH_MODS}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-green-400 hover:text-green-300 hover:underline"
-              >
-                Modrinth
-              </a>{' '}
-              や{' '}
-              <a
-                href={EXTERNAL_URLS.CURSE_FORGE}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-green-400 hover:text-green-300 hover:underline"
-              >
-                CurseForge
-              </a>{' '}
+            <p className="text-fg-soft">{MSG_DRAG_DROP_JAR}</p>
+            <p className="mt-2 text-xs">
+              Modは <TextLink href={EXTERNAL_URLS.MODRINTH_MODS}>Modrinth</TextLink> や{' '}
+              <TextLink href={EXTERNAL_URLS.CURSE_FORGE}>CurseForge</TextLink>{' '}
               からダウンロードできます
             </p>
-          </label>
+          </DropZone>
 
           {loading ? (
-            <EmptyState message={MSG_LOADING} />
+            <LoadingState compact />
           ) : mods.length === 0 ? (
             <EmptyState message={MSG_NO_MODS} />
           ) : (
             <ul className="space-y-2">
               {mods.map((mod) => (
-                <li
+                <ListRow
                   key={mod.filename}
-                  className={`flex items-center justify-between p-3 rounded-lg transition-colors ${
-                    mod.enabled ? 'bg-gray-700/50' : 'bg-gray-800/50 opacity-60'
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <div
-                      className={`w-10 h-10 rounded-lg flex items-center justify-center ${
-                        mod.enabled ? 'bg-purple-600/20' : 'bg-gray-600/20'
-                      }`}
-                    >
-                      <svg
-                        className={`w-5 h-5 ${mod.enabled ? 'text-purple-400' : 'text-gray-400'}`}
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                        aria-hidden="true"
+                  icon={<Blocks />}
+                  title={formatFilename(mod.filename)}
+                  muted={!mod.enabled}
+                  meta={
+                    <>
+                      {formatDate(mod.modifiedAt)} · {formatSize(mod.size)}
+                    </>
+                  }
+                  actions={
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => handleToggle(mod.filename)}
+                        disabled={toggling === mod.filename}
+                        className="rounded-full disabled:opacity-50"
+                        title={mod.enabled ? '無効にする' : '有効にする'}
                       >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z"
-                        />
-                      </svg>
-                    </div>
-                    <div>
-                      <p className="font-medium text-sm">{formatFilename(mod.filename)}</p>
-                      <p className="text-xs text-gray-400">
-                        {formatDate(mod.modifiedAt)} · {formatSize(mod.size)}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => handleToggle(mod.filename)}
-                      disabled={toggling === mod.filename}
-                      className={`relative w-12 h-6 rounded-full transition-colors ${
-                        mod.enabled ? 'bg-green-600' : 'bg-gray-600'
-                      } ${toggling === mod.filename ? 'opacity-50' : ''}`}
-                      title={mod.enabled ? '無効にする' : '有効にする'}
-                    >
-                      <span
-                        className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-transform ${
-                          mod.enabled ? 'translate-x-7' : 'translate-x-1'
-                        }`}
-                      />
-                    </button>
-                    <Button
-                      variant="ghost"
-                      onClick={() => setDeleteTarget(mod.filename)}
-                      className="text-red-400 hover:text-red-300 hover:bg-red-900/20"
-                    >
-                      削除
-                    </Button>
-                  </div>
-                </li>
+                        <ToggleTrack checked={mod.enabled} />
+                      </button>
+                      <Button variant="danger" onClick={() => setDeleteTarget(mod.filename)}>
+                        削除
+                      </Button>
+                    </>
+                  }
+                />
               ))}
             </ul>
           )}

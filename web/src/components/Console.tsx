@@ -71,15 +71,15 @@ function getLogLevel(line: string): McLogLevel {
 function getLogColorClass(level: McLogLevel): string {
   switch (level) {
     case 'info':
-      return 'text-gray-300';
+      return 'text-fg-soft';
     case 'warn':
-      return 'text-yellow-400';
+      return 'text-warning';
     case 'error':
-      return 'text-red-400';
+      return 'text-danger';
     case 'debug':
-      return 'text-gray-500';
+      return 'text-fg-muted';
     default:
-      return 'text-gray-300';
+      return 'text-fg-soft';
   }
 }
 
@@ -96,7 +96,7 @@ function LogLine({ line }: { line: string }) {
 
     return (
       <div className="whitespace-pre-wrap break-all">
-        <span className="text-gray-500">{timestamp}</span>
+        <span className="text-fg-muted">{timestamp}</span>
         <span className={getLogColorClass(level)}>{rest}</span>
       </div>
     );
@@ -215,11 +215,11 @@ export function Console({ serverId, isRunning }: ConsoleProps) {
   const getEntryStyle = (type: CommandEntry['type']) => {
     switch (type) {
       case 'command':
-        return 'text-yellow-400';
+        return 'text-warning';
       case 'response':
-        return 'text-green-400';
+        return 'text-accent';
       case 'error':
-        return 'text-red-400';
+        return 'text-danger';
     }
   };
 
@@ -229,41 +229,38 @@ export function Console({ serverId, isRunning }: ConsoleProps) {
 
   return (
     <Card className="flex flex-col">
-      <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 shrink-0">
-        <div>
-          <h3 className="font-semibold text-lg">コンソール</h3>
-          <p className="text-sm text-gray-400 mt-1">
-            {isRunning ? 'サーバーログとコマンド実行' : 'サーバーが停止中です'}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <label className="flex items-center gap-2 text-sm text-gray-400 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={autoRefresh}
-              onChange={(e) => setAutoRefresh(e.target.checked)}
-              className="w-4 h-4 rounded bg-gray-700 border-gray-600 text-green-500 focus:ring-green-500 focus:ring-offset-gray-800"
-            />
-            自動更新
-          </label>
-          <Button variant="ghost" onClick={fetchLogs} disabled={!isRunning}>
-            更新
-          </Button>
-        </div>
-      </CardHeader>
+      <CardHeader
+        title="コンソール"
+        description={isRunning ? 'サーバーログとコマンド実行' : 'サーバーが停止中です'}
+        actions={
+          <div className="flex items-center gap-2">
+            <label className="flex items-center gap-2 text-sm text-fg-soft cursor-pointer">
+              <input
+                type="checkbox"
+                checked={autoRefresh}
+                onChange={(e) => setAutoRefresh(e.target.checked)}
+              />
+              自動更新
+            </label>
+            <Button variant="secondary" onClick={fetchLogs} disabled={!isRunning}>
+              更新
+            </Button>
+          </div>
+        }
+      />
       <CardContent className="flex flex-col gap-4">
         <div>
-          <p className="text-xs text-gray-500 uppercase tracking-wide mb-2">サーバーログ</p>
+          <p className="mb-2 text-sm font-medium text-fg-soft">サーバーログ</p>
           <div
             ref={logsContainerRef}
-            className="h-[200px] overflow-auto bg-gray-900 rounded-lg p-3 font-mono text-xs"
+            className="h-80 overflow-auto rounded-md border border-line bg-inset p-3 font-mono text-xs leading-relaxed"
           >
             {!isRunning ? (
-              <div className="text-gray-500 text-center py-8">
+              <div className="text-fg-muted text-center py-8">
                 サーバーを起動するとログが表示されます
               </div>
             ) : serverLogs.length === 0 ? (
-              <div className="text-gray-500 text-center py-8">ログを読み込み中...</div>
+              <div className="text-fg-muted text-center py-8">ログを読み込み中...</div>
             ) : (
               serverLogs.map((log) => <LogLine key={log.id} line={log.line} />)
             )}
@@ -272,12 +269,12 @@ export function Console({ serverId, isRunning }: ConsoleProps) {
 
         <div>
           <div className="flex items-center justify-between mb-2">
-            <p className="text-xs text-gray-500 uppercase tracking-wide">コマンド</p>
+            <p className="text-sm font-medium text-fg-soft">コマンド</p>
             {commandHistory.length > 0 && (
               <button
                 type="button"
                 onClick={clearHistory}
-                className="text-xs text-gray-500 hover:text-gray-400"
+                className="rounded-sm text-xs text-fg-muted underline underline-offset-2 hover:text-fg"
               >
                 履歴をクリア
               </button>
@@ -285,10 +282,10 @@ export function Console({ serverId, isRunning }: ConsoleProps) {
           </div>
           <div
             ref={commandContainerRef}
-            className="h-[120px] overflow-auto bg-gray-900 rounded-lg p-3 font-mono text-xs mb-3"
+            className="mb-3 h-36 overflow-auto rounded-md border border-line bg-inset p-3 font-mono text-xs leading-relaxed"
           >
             {commandHistory.length === 0 ? (
-              <div className="text-gray-500 text-center py-4">コマンドを入力して実行</div>
+              <div className="text-fg-muted text-center py-4">コマンドを入力して実行</div>
             ) : (
               commandHistory.map((entry) => (
                 <div
@@ -307,13 +304,13 @@ export function Console({ serverId, isRunning }: ConsoleProps) {
               value={command}
               onChange={(e) => setCommand(e.target.value)}
               disabled={!isRunning || loading}
-              className="flex-1 font-mono"
+              className="font-mono"
             />
             <Button type="submit" loading={loading} disabled={!isRunning || !command.trim()}>
               実行
             </Button>
           </form>
-          <p className="mt-2 text-xs text-gray-500">
+          <p className="mt-2 text-xs text-fg-muted">
             コマンド例: list, time set day, weather clear（詳細はヘルプタブを参照）
           </p>
         </div>

@@ -1,8 +1,8 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { use, useCallback, useEffect, useState } from 'react';
+import { type ReactNode, use, useCallback, useEffect, useState } from 'react';
+import { Alert } from '@/components/Alert';
 import { AutomationSettings } from '@/components/AutomationSettings';
 import { BackupManager } from '@/components/BackupManager';
 import { BasicSettingsTab } from '@/components/BasicSettingsTab';
@@ -11,15 +11,19 @@ import { Card, CardContent, CardHeader } from '@/components/Card';
 import { CodeBlock } from '@/components/CodeBlock';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Console } from '@/components/Console';
+import { DetailList, DetailRow } from '@/components/DetailList';
 import { HelpPage } from '@/components/HelpPage';
-import { Frown } from '@/components/Icons';
+import { Blocks, Frown } from '@/components/Icons';
+import { LoadingState } from '@/components/LoadingState';
 import { ModManager } from '@/components/ModManager';
+import { PageHeader } from '@/components/PageHeader';
 import { PlayerManager } from '@/components/PlayerManager';
 import { PluginManager } from '@/components/PluginManager';
 import { ScheduleSettings } from '@/components/ScheduleSettings';
 import { ServerPropertiesTab } from '@/components/ServerPropertiesTab';
-import { Spinner } from '@/components/Spinner';
+import { StatePanel } from '@/components/StatePanel';
 import { StatusBadge } from '@/components/StatusBadge';
+import { StatValue } from '@/components/StatValue';
 import { useToast } from '@/components/Toast';
 import { VersionTab } from '@/components/VersionTab';
 import { WhitelistManager } from '@/components/WhitelistManager';
@@ -27,7 +31,6 @@ import { WorldImport } from '@/components/WorldImport';
 import { useTailscaleIp } from '@/hooks/useTailscaleIp';
 import { POLLING_INTERVAL_STATUS, UI_SERVER_REFRESH_DELAY_MS } from '@/lib/constants';
 import {
-  LABEL_BACK,
   LABEL_BACK_TO_DASHBOARD,
   MSG_SERVER_NOT_FOUND,
   MSG_SERVER_NOT_FOUND_DESC,
@@ -41,21 +44,38 @@ interface PageProps {
 
 // TPSに応じた色クラスを返す
 function getTpsColorClass(tps: number): string {
-  if (tps >= 19.5) return 'text-green-400';
-  if (tps >= 18) return 'text-yellow-400';
-  return 'text-red-400';
+  if (tps >= 19.5) return 'text-accent';
+  if (tps >= 18) return 'text-warning';
+  return 'text-danger';
 }
 
 // TPS表示コンポーネント
 function TpsDisplay({ tps }: { tps: TpsInfo }) {
   return (
-    <div className="flex items-baseline gap-1">
-      <span className={`text-lg font-mono ${getTpsColorClass(tps.tps1m)}`}>
-        {tps.tps1m.toFixed(1)}
-      </span>
-      <span className="text-xs text-gray-500">
+    <span className="flex flex-wrap items-baseline gap-x-1.5">
+      <span className={getTpsColorClass(tps.tps1m)}>{tps.tps1m.toFixed(1)}</span>
+      <span className="text-xs font-normal text-fg-muted">
         ({tps.tps5m.toFixed(1)}, {tps.tps15m.toFixed(1)})
       </span>
+    </span>
+  );
+}
+
+interface OverviewStatProps {
+  label: string;
+  hint?: string;
+  children: ReactNode;
+}
+
+// 概要の計測値の1マス。奇数個で余る最後のマスは、狭い幅では2列分に広げる
+function OverviewStat({ label, hint, children }: OverviewStatProps) {
+  return (
+    <div className="min-w-0 bg-surface px-4 py-3.5 max-lg:last:odd:col-span-2 sm:px-5">
+      <dt className="text-xs text-fg-muted">
+        {label}
+        {hint && <span className="ml-1">{hint}</span>}
+      </dt>
+      <dd className="mt-1 text-lg font-semibold tabular-nums wrap-anywhere">{children}</dd>
     </div>
   );
 }
@@ -203,32 +223,18 @@ export default function ServerDetailPage({ params }: PageProps) {
   };
 
   if (loading) {
-    return (
-      <output
-        className="flex items-center justify-center min-h-[400px]"
-        aria-live="polite"
-        aria-busy="true"
-      >
-        <div className="text-center">
-          <Spinner size="lg" className="mx-auto mb-4" />
-          <p className="text-gray-400">サーバーを読み込み中...</p>
-        </div>
-      </output>
-    );
+    return <LoadingState message="サーバーを読み込み中..." />;
   }
 
   if (error || !server) {
     return (
-      <div className="flex items-center justify-center min-h-[400px]" role="alert">
-        <div className="text-center max-w-md">
-          <div className="w-16 h-16 mx-auto mb-6 bg-gray-800 rounded-full flex items-center justify-center">
-            <Frown className="w-8 h-8 text-gray-400" />
-          </div>
-          <h2 className="text-xl font-bold text-white mb-2">{MSG_SERVER_NOT_FOUND}</h2>
-          <p className="text-gray-400 mb-6">{error || MSG_SERVER_NOT_FOUND_DESC}</p>
-          <Button onClick={() => router.push('/')}>{LABEL_BACK_TO_DASHBOARD}</Button>
-        </div>
-      </div>
+      <StatePanel
+        role="alert"
+        icon={<Frown className="h-6 w-6" />}
+        title={MSG_SERVER_NOT_FOUND}
+        description={error || MSG_SERVER_NOT_FOUND_DESC}
+        actions={<Button onClick={() => router.push('/')}>{LABEL_BACK_TO_DASHBOARD}</Button>}
+      />
     );
   }
 
@@ -265,56 +271,48 @@ export default function ServerDetailPage({ params }: PageProps) {
 
   return (
     <div>
-      <div className="mb-6 p-4 bg-gray-800 rounded-lg border border-gray-700">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <Link
-              href="/"
-              className="text-sm text-gray-400 hover:text-white inline-flex items-center"
+      <PageHeader
+        title={server.name}
+        backHref="/"
+        section="サーバー詳細"
+        status={<StatusBadge running={server.status.running} />}
+        description={`${server.type} ${server.version}`}
+        actions={
+          server.status.running ? (
+            <Button
+              variant="danger"
+              onClick={() => setShowStopConfirm(true)}
+              loading={actionLoading === 'stop'}
+              disabled={actionLoading !== null}
             >
-              {LABEL_BACK}
-            </Link>
-            <span className="text-gray-600">|</span>
-            <h2 className="text-xl font-bold">サーバー詳細</h2>
-            <StatusBadge running={server.status.running} />
-          </div>
-          <div className="flex gap-2 self-end sm:self-auto">
-            {server.status.running ? (
+              停止
+            </Button>
+          ) : (
+            <>
               <Button
-                variant="danger"
-                onClick={() => setShowStopConfirm(true)}
-                loading={actionLoading === 'stop'}
+                variant="primary"
+                onClick={handleStart}
+                loading={actionLoading === 'start'}
                 disabled={actionLoading !== null}
               >
-                停止
+                起動
               </Button>
-            ) : (
-              <>
-                <Button
-                  variant="primary"
-                  onClick={handleStart}
-                  loading={actionLoading === 'start'}
-                  disabled={actionLoading !== null}
-                >
-                  起動
-                </Button>
-                <Button
-                  variant="danger"
-                  onClick={() => setShowDeleteConfirm(true)}
-                  loading={actionLoading === 'delete'}
-                  disabled={actionLoading !== null}
-                >
-                  削除
-                </Button>
-              </>
-            )}
-          </div>
-        </div>
-      </div>
+              <Button
+                variant="danger"
+                onClick={() => setShowDeleteConfirm(true)}
+                loading={actionLoading === 'delete'}
+                disabled={actionLoading !== null}
+              >
+                削除
+              </Button>
+            </>
+          )
+        }
+      />
 
-      <div className="border-b border-gray-700 mb-6">
+      <div className="mb-6 border-b border-line">
         <div
-          className="flex gap-1 overflow-x-auto pb-px"
+          className="scroll-hint-x flex gap-1"
           role="tablist"
           aria-label="サーバー管理タブ"
           onKeyDown={(e) => {
@@ -346,11 +344,7 @@ export default function ServerDetailPage({ params }: PageProps) {
               key={tab.id}
               id={`tab-${tab.id}`}
               onClick={() => setActiveTab(tab.id)}
-              className={`px-4 py-2 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${
-                activeTab === tab.id
-                  ? 'border-green-500 text-green-400'
-                  : 'border-transparent text-gray-400 hover:text-gray-200'
-              }`}
+              className={`min-h-11 border-b-2 px-3 text-sm whitespace-nowrap transition-colors -outline-offset-2 ${activeTab === tab.id ? 'border-accent font-semibold text-fg' : 'border-transparent text-fg-muted hover:border-line-strong hover:text-fg'}`}
               aria-selected={activeTab === tab.id}
               aria-controls={`tabpanel-${tab.id}`}
               role="tab"
@@ -369,163 +363,115 @@ export default function ServerDetailPage({ params }: PageProps) {
           aria-labelledby="tab-overview"
           className={activeTab === 'overview' ? '' : 'hidden'}
         >
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
-            <div className="bg-gray-800 rounded-lg p-4">
-              <p className="text-xs text-gray-500 uppercase tracking-wide mb-1">プレイヤー</p>
-              <p className="text-2xl font-bold">
-                {server.status.players.online}
-                <span className="text-gray-500 text-sm font-normal ml-1">
-                  / {server.maxPlayers}
-                </span>
-              </p>
-            </div>
-            <div className="bg-gray-800 rounded-lg p-4">
-              <p className="text-xs text-gray-500 uppercase tracking-wide mb-1">稼働時間</p>
-              <p className="text-lg font-medium truncate">{server.status.uptime || '-'}</p>
-            </div>
-            <div className="bg-gray-800 rounded-lg p-4">
-              <p className="text-xs text-gray-500 uppercase tracking-wide mb-1">CPU</p>
-              <p className="text-lg font-mono">{server.status.cpu || '-'}</p>
-            </div>
-            <div className="bg-gray-800 rounded-lg p-4">
-              <p className="text-xs text-gray-500 uppercase tracking-wide mb-1">メモリ</p>
-              <p className="text-lg font-mono truncate">
-                {server.status.memory ? server.status.memory.used : '-'}
-              </p>
-            </div>
+          <dl
+            className={`mb-4 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line ${
+              supportsTps(server.type) ? 'lg:grid-cols-5' : 'lg:grid-cols-4'
+            }`}
+          >
+            <OverviewStat label="プレイヤー">
+              {server.status.players.online}
+              <span className="ml-1 text-sm font-normal text-fg-muted">/ {server.maxPlayers}</span>
+            </OverviewStat>
+            <OverviewStat label="稼働時間">
+              <StatValue value={server.status.uptime} />
+            </OverviewStat>
+            <OverviewStat label="CPU">
+              <StatValue value={server.status.cpu} />
+            </OverviewStat>
+            <OverviewStat label="メモリ">
+              <StatValue value={server.status.memory?.used} />
+            </OverviewStat>
             {supportsTps(server.type) && (
-              <div className="bg-gray-800 rounded-lg p-4">
-                <p className="text-xs text-gray-500 uppercase tracking-wide mb-1">
-                  TPS
-                  <span className="ml-1 text-gray-600 normal-case">(1m, 5m, 15m)</span>
-                </p>
+              <OverviewStat label="TPS" hint="1分 (5分, 15分)">
                 {server.status.tps ? (
                   <TpsDisplay tps={server.status.tps} />
                 ) : (
-                  <p className="text-lg font-mono text-gray-500">-</p>
+                  <StatValue value={undefined} />
                 )}
-              </div>
+              </OverviewStat>
             )}
-          </div>
+          </dl>
 
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid items-start gap-4 lg:grid-cols-2">
             <Card>
-              <CardHeader>
-                <h3 className="font-semibold">接続情報</h3>
-              </CardHeader>
+              <CardHeader title="接続情報" />
               <CardContent>
-                <div className="space-y-4">
-                  {isBedrock && (
-                    <div className="mb-2 p-2 bg-blue-900/20 border border-blue-700/50 rounded text-sm text-blue-300">
-                      統合版（Bedrock）サーバー - UDP接続
-                    </div>
-                  )}
+                {isBedrock && <Alert variant="info">統合版（Bedrock）サーバー - UDP接続</Alert>}
+                <DetailList>
                   {tailscaleIp && (
-                    <div>
-                      <p className="text-xs text-gray-500 mb-1">Tailscale</p>
+                    <DetailRow label="Tailscale" stacked>
                       <CodeBlock>{`${tailscaleIp}:${server.port}`}</CodeBlock>
-                    </div>
+                    </DetailRow>
                   )}
-                  <div className="flex items-center justify-between">
-                    <span className="text-gray-400">ローカル</span>
-                    <span className="text-gray-300">localhost:{server.port}</span>
-                  </div>
-                  {!isBedrock && (
-                    <div className="flex items-center justify-between">
-                      <span className="text-gray-400">RCONポート</span>
-                      <span className="text-gray-300">{server.rconPort}</span>
-                    </div>
-                  )}
+                  <DetailRow label="ローカル">localhost:{server.port}</DetailRow>
+                  {!isBedrock && <DetailRow label="RCONポート">{server.rconPort}</DetailRow>}
                   {server.geyserPort && (
-                    <div>
-                      <p className="text-xs text-gray-500 mb-1">GeyserMC (UDP)</p>
+                    <DetailRow label="GeyserMC (UDP)" stacked>
                       <CodeBlock>{`${server.geyserPort}`}</CodeBlock>
-                    </div>
+                    </DetailRow>
                   )}
-                </div>
+                </DetailList>
               </CardContent>
             </Card>
 
             <Card>
-              <CardHeader>
-                <h3 className="font-semibold">サーバー情報</h3>
-              </CardHeader>
+              <CardHeader title="サーバー情報" />
               <CardContent>
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <span className="text-gray-400">サーバー名</span>
-                    <span className="font-medium">{server.name}</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-gray-400">エディション</span>
-                    <span className="font-medium">
-                      {isBedrock ? '統合版（Bedrock）' : 'Java版'}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-gray-400">タイプ</span>
-                    <span className="font-medium">
-                      {server.type} {server.version}
-                    </span>
-                  </div>
-                  {!isBedrock && (
-                    <div className="flex items-center justify-between">
-                      <span className="text-gray-400">メモリ割り当て</span>
-                      <span className="font-mono">{server.memory}</span>
-                    </div>
-                  )}
-                  <div className="flex items-center justify-between">
-                    <span className="text-gray-400">プリセット</span>
-                    <span className="font-medium">{preset?.name || 'バランス'}</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-gray-400">最大人数</span>
-                    <span>{server.maxPlayers}人</span>
-                  </div>
+                <DetailList>
+                  <DetailRow label="サーバー名">{server.name}</DetailRow>
+                  <DetailRow label="エディション">
+                    {isBedrock ? '統合版（Bedrock）' : 'Java版'}
+                  </DetailRow>
+                  <DetailRow label="タイプ">
+                    {server.type} {server.version}
+                  </DetailRow>
+                  {!isBedrock && <DetailRow label="メモリ割り当て">{server.memory}</DetailRow>}
+                  <DetailRow label="プリセット">{preset?.name || 'バランス'}</DetailRow>
+                  <DetailRow label="最大人数">{server.maxPlayers}人</DetailRow>
                   {!isBedrock && showModsTab && modCount !== null && (
-                    <div className="flex items-center justify-between">
-                      <span className="text-gray-400">Mod</span>
+                    <DetailRow label="Mod">
                       <button
                         type="button"
                         onClick={() => setActiveTab('mods')}
-                        className="text-green-400 hover:text-green-300 hover:underline"
+                        className="rounded-sm text-accent underline underline-offset-2 hover:text-accent-hover"
                       >
                         {modCount}個インストール済み
                       </button>
-                    </div>
+                    </DetailRow>
                   )}
                   {!isBedrock && showPluginsTab && pluginCount !== null && (
-                    <div className="flex items-center justify-between">
-                      <span className="text-gray-400">プラグイン</span>
+                    <DetailRow label="プラグイン">
                       <button
                         type="button"
                         onClick={() => setActiveTab('mods')}
-                        className="text-green-400 hover:text-green-300 hover:underline"
+                        className="rounded-sm text-accent underline underline-offset-2 hover:text-accent-hover"
                       >
                         {pluginCount}個インストール済み
                       </button>
-                    </div>
+                    </DetailRow>
                   )}
-                </div>
+                </DetailList>
               </CardContent>
             </Card>
 
             {server.status.players.list.length > 0 && (
               <Card className="lg:col-span-2">
-                <CardHeader>
-                  <h3 className="font-semibold">
-                    オンラインプレイヤー
-                    <span className="ml-2 text-gray-500 font-normal">
-                      ({server.status.players.online})
-                    </span>
-                  </h3>
-                </CardHeader>
+                <CardHeader
+                  title={
+                    <>
+                      オンラインプレイヤー
+                      <span className="ml-2 font-normal text-fg-muted">
+                        ({server.status.players.online})
+                      </span>
+                    </>
+                  }
+                />
                 <CardContent>
                   <div className="flex flex-wrap gap-2">
                     {server.status.players.list.map((name) => (
                       <span
                         key={name}
-                        className="px-3 py-1.5 bg-gray-700 rounded-lg text-sm font-medium"
+                        className="rounded-md border border-line bg-raised px-3 py-1.5 text-sm font-medium"
                       >
                         {name}
                       </span>
@@ -552,7 +498,7 @@ export default function ServerDetailPage({ params }: PageProps) {
           aria-labelledby="tab-players"
           className={activeTab === 'players' ? '' : 'hidden'}
         >
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid items-start gap-4 lg:grid-cols-2">
             <WhitelistManager serverId={serverId} />
             <PlayerManager
               serverId={serverId}
@@ -569,7 +515,7 @@ export default function ServerDetailPage({ params }: PageProps) {
           className={activeTab === 'mods' ? '' : 'hidden'}
         >
           {showModsTab && showPluginsTab ? (
-            <div className="space-y-6">
+            <div className="space-y-4">
               <ModManager serverId={serverId} serverRunning={server.status.running} />
               <PluginManager serverId={serverId} serverRunning={server.status.running} />
             </div>
@@ -578,34 +524,19 @@ export default function ServerDetailPage({ params }: PageProps) {
           ) : showPluginsTab ? (
             <PluginManager serverId={serverId} serverRunning={server.status.running} />
           ) : (
-            <Card>
-              <CardContent className="py-12">
-                <div className="text-center">
-                  <svg
-                    className="w-16 h-16 mx-auto mb-4 text-gray-600"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={1.5}
-                      d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"
-                    />
-                  </svg>
-                  <h3 className="text-lg font-semibold mb-2">拡張機能は使用できません</h3>
-                  <p className="text-gray-400 max-w-md mx-auto">
-                    {server.type} サーバーではModやプラグインを使用できません。
-                  </p>
-                  <p className="text-gray-500 text-sm mt-4">
+            <StatePanel
+              icon={<Blocks className="h-6 w-6" />}
+              title="拡張機能は使用できません"
+              description={
+                <>
+                  <p>{server.type} サーバーではModやプラグインを使用できません。</p>
+                  <p className="mt-3">
                     Modを使用するには Fabric / Forge / NeoForge / Quilt を、
                     プラグインを使用するには Spigot / Paper / Purpur / Folia を選択してください。
                   </p>
-                </div>
-              </CardContent>
-            </Card>
+                </>
+              }
+            />
           )}
         </div>
 
@@ -613,7 +544,7 @@ export default function ServerDetailPage({ params }: PageProps) {
           id="tabpanel-backups"
           role="tabpanel"
           aria-labelledby="tab-backups"
-          className={activeTab === 'backups' ? 'space-y-6' : 'hidden'}
+          className={activeTab === 'backups' ? 'space-y-4' : 'hidden'}
         >
           <BackupManager serverId={serverId} />
           <WorldImport serverId={serverId} serverRunning={server.status.running} />

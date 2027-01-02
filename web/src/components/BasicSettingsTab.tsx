@@ -5,6 +5,7 @@ import { z } from 'zod';
 import type { ApiResponse, CreateServerRequest, PresetSettings, ServerConfig } from '@/types';
 import { DEFAULT_PRESET_SETTINGS, getPresetById } from '@/types';
 import { AdvancedSettings } from './AdvancedSettings';
+import { Alert } from './Alert';
 import { Button } from './Button';
 import { Card, CardContent, CardHeader } from './Card';
 import { Input } from './Input';
@@ -208,15 +209,12 @@ export function BasicSettingsTab({
         </div>
       )}
       {error && (
-        <div
-          role="alert"
-          className="mb-4 p-3 bg-red-900/30 border border-red-700 rounded-lg text-red-400 text-sm"
-        >
+        <Alert variant="error" role="alert">
           {error}
-        </div>
+        </Alert>
       )}
 
-      <form id="edit-basic-form" onSubmit={handleSubmit} className="space-y-4">
+      <form id="edit-basic-form" onSubmit={handleSubmit} className="space-y-5">
         <Input
           label="サーバー名"
           name="name"
@@ -301,7 +299,7 @@ export function BasicSettingsTab({
           />
         </div>
 
-        <div className="pt-4 border-t border-gray-700">
+        <div className="pt-4 border-t border-line">
           <PresetSelector
             selectedPresetId={formData.presetId || 'balanced'}
             onSelect={handlePresetChange}
@@ -323,15 +321,15 @@ export function BasicSettingsTab({
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
-        <div>
-          <h3 className="font-semibold">基本設定</h3>
-          <p className="text-sm text-gray-400 mt-1">サーバーの基本設定とプリセット</p>
-        </div>
-        <Button type="submit" form="edit-basic-form" loading={loading}>
-          保存
-        </Button>
-      </CardHeader>
+      <CardHeader
+        title="基本設定"
+        description="サーバーの基本設定とプリセット"
+        actions={
+          <Button type="submit" form="edit-basic-form" loading={loading}>
+            保存
+          </Button>
+        }
+      />
       <CardContent>{content}</CardContent>
     </Card>
   );
