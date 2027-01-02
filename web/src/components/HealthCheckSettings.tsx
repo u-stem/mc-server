@@ -166,7 +166,7 @@ export function HealthCheckSettings({ serverId, config, onSave }: HealthCheckSet
               </div>
 
               {/* 自動再起動設定 */}
-              <div className="pt-4 border-t border-line">
+              <div className="space-y-4 border-t border-line pt-4">
                 <Toggle
                   label="自動再起動を有効化"
                   checked={localConfig.autoRestart}
