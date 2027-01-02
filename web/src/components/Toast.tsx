@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, type ReactNode, useCallback, useContext, useState } from 'react';
+import { AlertTriangle, Check, Info, X, XCircle } from './Icons';
 
 type ToastType = 'success' | 'error' | 'warning' | 'info';
 
@@ -75,7 +76,7 @@ function ToastContainer({ toasts, onRemove }: ToastContainerProps) {
   return (
     <div
       role="log"
-      className="fixed bottom-4 right-4 z-50 flex flex-col gap-2"
+      className="fixed right-4 bottom-4 left-4 z-50 flex flex-col gap-2 sm:left-auto sm:w-96"
       aria-live="polite"
       aria-label="通知"
     >
@@ -93,73 +94,12 @@ interface ToastItemProps {
 
 function ToastItem({ toast, onRemove }: ToastItemProps) {
   const styles = {
-    success: 'bg-green-900/90 border-green-700 text-green-100',
-    error: 'bg-red-900/90 border-red-700 text-red-100',
-    warning: 'bg-yellow-900/90 border-yellow-700 text-yellow-100',
-    info: 'bg-blue-900/90 border-blue-700 text-blue-100',
+    success: { Icon: Check, box: 'border-accent/50', icon: 'text-accent' },
+    error: { Icon: XCircle, box: 'border-danger/60', icon: 'text-danger' },
+    warning: { Icon: AlertTriangle, box: 'border-warning/50', icon: 'text-warning' },
+    info: { Icon: Info, box: 'border-info/50', icon: 'text-info' },
   };
-
-  const icons = {
-    success: (
-      <svg
-        className="w-5 h-5"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-      >
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-      </svg>
-    ),
-    error: (
-      <svg
-        className="w-5 h-5"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={2}
-          d="M6 18L18 6M6 6l12 12"
-        />
-      </svg>
-    ),
-    warning: (
-      <svg
-        className="w-5 h-5"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={2}
-          d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-        />
-      </svg>
-    ),
-    info: (
-      <svg
-        className="w-5 h-5"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={2}
-          d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-        />
-      </svg>
-    ),
-  };
+  const { Icon, box, icon } = styles[toast.type];
 
   const typeLabels = {
     success: '成功',
@@ -172,33 +112,20 @@ function ToastItem({ toast, onRemove }: ToastItemProps) {
     <div
       role="alert"
       aria-atomic="true"
-      className={`flex items-center gap-3 px-4 py-3 rounded-lg border shadow-lg animate-slide-in ${styles[toast.type]}`}
+      className={`animate-slide-in flex items-start gap-3 rounded-md border bg-raised py-3 pr-2 pl-4 shadow-lg shadow-black/40 ${box}`}
     >
-      <span aria-hidden="true">{icons[toast.type]}</span>
-      <span className="text-sm">
+      <Icon aria-hidden="true" className={`mt-0.5 h-4 w-4 shrink-0 ${icon}`} />
+      <span className="min-w-0 flex-1 text-sm wrap-anywhere">
         <span className="sr-only">{typeLabels[toast.type]}: </span>
         {toast.message}
       </span>
       <button
         type="button"
         onClick={() => onRemove(toast.id)}
-        className="ml-2 opacity-60 hover:opacity-100 transition-opacity"
+        className="-my-1 shrink-0 rounded-sm p-1.5 text-fg-muted transition-colors hover:text-fg"
         aria-label="通知を閉じる"
       >
-        <svg
-          className="w-4 h-4"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M6 18L18 6M6 6l12 12"
-          />
-        </svg>
+        <X aria-hidden="true" className="h-4 w-4" />
       </button>
     </div>
   );

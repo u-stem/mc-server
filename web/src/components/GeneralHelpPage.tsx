@@ -2,115 +2,8 @@
 
 import { Accordion, AccordionGroup } from './Accordion';
 import { CodeBlock } from './CodeBlock';
-
-function PresetIcon({ icon }: { icon: string }) {
-  const iconClass = 'w-5 h-5';
-
-  switch (icon) {
-    case 'balanced':
-      return (
-        <svg
-          className={iconClass}
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          aria-hidden="true"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"
-          />
-        </svg>
-      );
-    case 'lightweight':
-      return (
-        <svg
-          className={iconClass}
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          aria-hidden="true"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M13 10V3L4 14h7v7l9-11h-7z"
-          />
-        </svg>
-      );
-    case 'creative':
-      return (
-        <svg
-          className={iconClass}
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          aria-hidden="true"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"
-          />
-        </svg>
-      );
-    case 'hardcore':
-      return (
-        <svg
-          className={iconClass}
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          aria-hidden="true"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-          />
-        </svg>
-      );
-    case 'friendly':
-      return (
-        <svg
-          className={iconClass}
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          aria-hidden="true"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
-          />
-        </svg>
-      );
-    default:
-      return (
-        <svg
-          className={iconClass}
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          aria-hidden="true"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"
-          />
-        </svg>
-      );
-  }
-}
+import { PresetIcon } from './PresetIcon';
+import { Tag } from './Tag';
 
 interface PresetDescriptionProps {
   icon: string;
@@ -128,18 +21,16 @@ function PresetDescription({
   recommended,
 }: PresetDescriptionProps) {
   return (
-    <div className="p-3 bg-gray-700/30 rounded-lg">
+    <div className="rounded-md border border-line bg-raised p-3.5">
       <div className="flex items-center gap-2 mb-2">
-        <span className="text-gray-400">
+        <span className="text-fg-muted">
           <PresetIcon icon={icon} />
         </span>
-        <span className="font-medium text-gray-200">{name}</span>
-        {recommended && (
-          <span className="px-2 py-0.5 text-xs bg-green-600 text-white rounded-full">推奨</span>
-        )}
+        <span className="font-medium text-fg">{name}</span>
+        {recommended && <Tag tone="accent">推奨</Tag>}
       </div>
-      <p className="text-gray-400 mb-2">{description}</p>
-      <ul className="list-disc list-inside text-gray-500 text-xs space-y-0.5">
+      <p className="text-fg-muted mb-2">{description}</p>
+      <ul className="list-disc list-inside text-fg-muted text-xs space-y-0.5">
         {details.map((detail) => (
           <li key={detail}>{detail}</li>
         ))}
@@ -164,13 +55,13 @@ function SettingDescription({
   options,
 }: SettingDescriptionProps) {
   return (
-    <div className="p-3 bg-gray-700/30 rounded-lg">
-      <div className="font-medium text-gray-200 mb-1">{name}</div>
-      <p className="text-gray-400 mb-2">{description}</p>
-      {recommended && <p className="text-xs text-green-400">推奨: {recommended}</p>}
-      {range && <p className="text-xs text-gray-500">範囲: {range}</p>}
+    <div className="rounded-md border border-line bg-raised p-3.5">
+      <div className="font-medium text-fg mb-1">{name}</div>
+      <p className="text-fg-muted mb-2">{description}</p>
+      {recommended && <p className="text-xs text-accent">推奨: {recommended}</p>}
+      {range && <p className="text-xs text-fg-muted">範囲: {range}</p>}
       {options && (
-        <ul className="list-disc list-inside text-gray-500 text-xs space-y-0.5 mt-2">
+        <ul className="list-disc list-inside text-fg-muted text-xs space-y-0.5 mt-2">
           {options.map((option) => (
             <li key={option.value}>
               {option.label} ({option.value})
@@ -184,9 +75,9 @@ function SettingDescription({
 
 function CommandRow({ cmd, desc }: { cmd: string; desc: string }) {
   return (
-    <div className="py-2 border-b border-gray-700/50 last:border-0">
+    <div className="py-2 border-b border-line last:border-0">
       <div className="flex justify-between items-center gap-4 mb-1">
-        <span className="text-gray-300 text-sm">{desc}</span>
+        <span className="text-fg-soft text-sm">{desc}</span>
       </div>
       <CodeBlock>{cmd}</CodeBlock>
     </div>
@@ -195,15 +86,15 @@ function CommandRow({ cmd, desc }: { cmd: string; desc: string }) {
 
 export function GeneralHelpPage() {
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* 設定リファレンス */}
       <div className="space-y-3">
-        <h3 className="font-semibold text-lg px-1">設定リファレンス</h3>
+        <h3 className="text-lg font-semibold">設定リファレンス</h3>
 
         <AccordionGroup>
           <Accordion title="プリセットについて">
             <div className="space-y-4 text-sm">
-              <p className="text-gray-400">
+              <p className="text-fg-muted">
                 サーバー作成時に選択できるプリセットは、よく使われる設定の組み合わせをまとめたものです。
               </p>
 
@@ -360,8 +251,8 @@ export function GeneralHelpPage() {
 
       {/* コマンドリファレンス */}
       <div className="space-y-3">
-        <h3 className="font-semibold text-lg px-1">コマンドリファレンス</h3>
-        <p className="text-sm text-gray-400 px-1">
+        <h3 className="text-lg font-semibold">コマンドリファレンス</h3>
+        <p className="text-sm text-fg-muted">
           Java
           版サーバーで使用できるコマンド一覧です。統合版（Bedrock）サーバーでは一部コマンドが異なります。
         </p>

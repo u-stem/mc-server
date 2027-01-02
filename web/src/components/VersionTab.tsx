@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { ApiResponse, VersionUpdateResponse } from '@/types';
+import { Alert } from './Alert';
 import { Button } from './Button';
 import { Card, CardContent, CardHeader } from './Card';
 import { ConfirmDialog } from './ConfirmDialog';
@@ -112,10 +113,10 @@ export function VersionTab({
         />
 
         {isDowngrade && (
-          <div className="p-3 bg-yellow-900/30 border border-yellow-700 rounded-lg text-yellow-400 text-sm">
+          <Alert variant="warning">
             <strong>警告:</strong> ダウングレードしようとしています。
             ワールドデータに互換性の問題が発生する可能性があります。
-          </div>
+          </Alert>
         )}
 
         <label className="flex items-center gap-3 cursor-pointer">
@@ -123,7 +124,6 @@ export function VersionTab({
             type="checkbox"
             checked={createBackup}
             onChange={(e) => setCreateBackup(e.target.checked)}
-            className="w-5 h-5 rounded bg-gray-700 border-gray-600 text-green-500 focus:ring-green-500"
           />
           <span className="text-sm">更新前にフルバックアップを作成（推奨）</span>
         </label>
@@ -137,21 +137,23 @@ export function VersionTab({
         content
       ) : (
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div>
-              <h3 className="font-semibold">バージョン管理</h3>
-              <p className="text-sm text-gray-400 mt-1">
+          <CardHeader
+            title="バージョン管理"
+            description={
+              <>
                 {serverType} {currentVersion}
-              </p>
-            </div>
-            <Button
-              onClick={() => setShowConfirm(true)}
-              disabled={!versionChanged || !isValidVersion || updating}
-              loading={updating}
-            >
-              バージョンを更新
-            </Button>
-          </CardHeader>
+              </>
+            }
+            actions={
+              <Button
+                onClick={() => setShowConfirm(true)}
+                disabled={!versionChanged || !isValidVersion || updating}
+                loading={updating}
+              >
+                バージョンを更新
+              </Button>
+            }
+          />
           <CardContent>{content}</CardContent>
         </Card>
       )}

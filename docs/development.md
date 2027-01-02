@@ -101,13 +101,24 @@ mc-server/
 │   │   │   │   ├── servers/      # サーバー管理 API
 │   │   │   │   └── tailscale/    # Tailscale API
 │   │   │   ├── servers/          # サーバー詳細ページ
+│   │   │   ├── globals.css       # 配色の定義（役割ごとの色の名前）
 │   │   │   └── page.tsx          # トップページ
 │   │   ├── components/           # React コンポーネント
 │   │   │   ├── Alert.tsx         # アラート表示
-│   │   │   ├── Button.tsx        # ボタン
-│   │   │   ├── Card.tsx          # カード
-│   │   │   ├── EmptyState.tsx    # 空状態表示
+│   │   │   ├── Button.tsx        # ボタン（通常 / 危険な操作）
+│   │   │   ├── Card.tsx          # カードと見出し
+│   │   │   ├── DetailList.tsx    # 項目名と値の並び
+│   │   │   ├── DropZone.tsx      # ファイルのドロップ欄
+│   │   │   ├── EmptyState.tsx    # 一覧の空状態表示
+│   │   │   ├── FormField.tsx     # Input / Select 共通のラベルと補足
 │   │   │   ├── Icons.tsx         # アイコン（lucide-react）
+│   │   │   ├── ListRow.tsx       # 一覧の1行
+│   │   │   ├── LoadingState.tsx  # 読み込み中の表示
+│   │   │   ├── PageHeader.tsx    # 画面の見出し
+│   │   │   ├── SelectableCard.tsx # 選択肢のカード
+│   │   │   ├── StatePanel.tsx    # エラー・404・0件の案内
+│   │   │   ├── StatValue.tsx     # 計測値（値がないときは「—」）
+│   │   │   ├── Toggle.tsx        # オン・オフの切り替え
 │   │   │   ├── Spinner.tsx       # ローディングスピナー
 │   │   │   ├── ConfirmDialog.tsx # 確認ダイアログ
 │   │   │   ├── Accordion.tsx     # 折りたたみパネル
@@ -379,6 +390,7 @@ E2E テストは `web/e2e/` ディレクトリに配置しています。
 ```
 web/e2e/
 ├── home.test.ts           # ホームページのテスト
+├── layout.test.ts         # 表示の崩れ、状態、キーボード操作のテスト
 ├── servers-new.test.ts    # 新規サーバー作成ページのテスト
 ├── servers-detail.test.ts # サーバー詳細ページのテスト
 └── servers-edit.test.ts   # サーバー編集ページのテスト

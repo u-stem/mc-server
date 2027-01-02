@@ -5,8 +5,10 @@ import type { ApiResponse, DaySchedule, ServerSchedule } from '@/types';
 import { DEFAULT_SERVER_SCHEDULE } from '@/types';
 import { Button } from './Button';
 import { Card, CardContent, CardHeader } from './Card';
+import { LoadingState } from './LoadingState';
 import { Select } from './Select';
 import { useToast } from './Toast';
+import { Toggle } from './Toggle';
 
 interface ScheduleSettingsProps {
   serverId: string;
@@ -97,47 +99,29 @@ export function ScheduleSettings({ serverId }: ScheduleSettingsProps) {
   if (loading) {
     return (
       <Card>
-        <CardContent>
-          <div className="text-center py-8 text-gray-400">読み込み中...</div>
-        </CardContent>
+        <LoadingState compact />
       </Card>
     );
   }
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
-        <div>
-          <h3 className="font-semibold text-lg">スケジュール設定</h3>
-          <p className="text-sm text-gray-400 mt-1">サーバーの自動起動・停止を設定</p>
-        </div>
-        <Button onClick={handleSave} loading={saving} disabled={!hasChanges}>
-          保存
-        </Button>
-      </CardHeader>
+      <CardHeader
+        title="スケジュール設定"
+        description="サーバーの自動起動・停止を設定"
+        actions={
+          <Button onClick={handleSave} loading={saving} disabled={!hasChanges}>
+            保存
+          </Button>
+        }
+      />
       <CardContent>
         <div className="space-y-6">
-          <label className="flex items-center gap-3 cursor-pointer">
-            <div className="relative">
-              <input
-                type="checkbox"
-                checked={schedule.enabled}
-                onChange={(e) => updateSchedule({ enabled: e.target.checked })}
-                className="sr-only peer"
-              />
-              <div
-                className={`w-12 h-6 rounded-full transition-colors ${
-                  schedule.enabled ? 'bg-green-500' : 'bg-gray-600'
-                }`}
-              />
-              <div
-                className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow transition-transform ${
-                  schedule.enabled ? 'translate-x-7' : 'translate-x-1'
-                }`}
-              />
-            </div>
-            <span className="font-medium">スケジュールを有効化</span>
-          </label>
+          <Toggle
+            label="スケジュールを有効化"
+            checked={schedule.enabled}
+            onChange={(checked) => updateSchedule({ enabled: checked })}
+          />
 
           {schedule.enabled && (
             <>
@@ -153,63 +137,57 @@ export function ScheduleSettings({ serverId }: ScheduleSettingsProps) {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-gray-700">
-                      <th className="text-left py-2 px-3 font-medium text-gray-400">曜日</th>
-                      <th className="text-center py-2 px-3 font-medium text-gray-400">有効</th>
-                      <th className="text-left py-2 px-3 font-medium text-gray-400">開始</th>
-                      <th className="text-left py-2 px-3 font-medium text-gray-400">終了</th>
+                    <tr className="border-b border-line">
+                      <th className="px-2 py-2 text-left first:pl-0 font-medium text-fg-muted">
+                        曜日
+                      </th>
+                      <th className="px-2 py-2 text-center font-medium text-fg-muted">有効</th>
+                      <th className="px-2 py-2 text-left first:pl-0 font-medium text-fg-muted">
+                        開始
+                      </th>
+                      <th className="px-2 py-2 text-left first:pl-0 font-medium text-fg-muted">
+                        終了
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
                     {[0, 1, 2, 3, 4, 5, 6].map((day) => {
                       const daySchedule = schedule.weeklySchedule[day];
                       return (
-                        <tr
-                          key={day}
-                          className={`border-b border-gray-700/50 ${
-                            !daySchedule?.enabled ? 'opacity-50' : ''
-                          }`}
-                        >
-                          <td className="py-2 px-3 font-medium">{DAY_NAMES[day]}</td>
-                          <td className="py-2 px-3 text-center">
+                        <tr key={day} className="border-b border-line last:border-0">
+                          <td
+                            className={`py-2 pr-2 font-medium whitespace-nowrap ${daySchedule?.enabled ? '' : 'text-fg-muted'}`}
+                          >
+                            {DAY_NAMES[day]}
+                          </td>
+                          <td className="px-2 py-2 text-center">
                             <input
                               type="checkbox"
                               checked={daySchedule?.enabled || false}
                               onChange={(e) =>
                                 updateDaySchedule(day, { enabled: e.target.checked })
                               }
-                              className="w-4 h-4 rounded bg-gray-700 border-gray-600 text-green-500 focus:ring-green-500"
                             />
                           </td>
-                          <td className="py-2 px-3">
-                            <select
+                          <td className="px-2 py-2">
+                            <Select
                               value={daySchedule?.startTime || '20:00'}
                               onChange={(e) =>
                                 updateDaySchedule(day, { startTime: e.target.value })
                               }
                               disabled={!daySchedule?.enabled}
-                              className="bg-gray-700 border border-gray-600 rounded px-2 py-1 text-sm disabled:opacity-50"
-                            >
-                              {TIME_OPTIONS.map((opt) => (
-                                <option key={opt.value} value={opt.value}>
-                                  {opt.label}
-                                </option>
-                              ))}
-                            </select>
+                              options={TIME_OPTIONS}
+                              className="min-w-24"
+                            />
                           </td>
-                          <td className="py-2 px-3">
-                            <select
+                          <td className="px-2 py-2">
+                            <Select
                               value={daySchedule?.endTime || '23:00'}
                               onChange={(e) => updateDaySchedule(day, { endTime: e.target.value })}
                               disabled={!daySchedule?.enabled}
-                              className="bg-gray-700 border border-gray-600 rounded px-2 py-1 text-sm disabled:opacity-50"
-                            >
-                              {TIME_OPTIONS.map((opt) => (
-                                <option key={opt.value} value={opt.value}>
-                                  {opt.label}
-                                </option>
-                              ))}
-                            </select>
+                              options={TIME_OPTIONS}
+                              className="min-w-24"
+                            />
                           </td>
                         </tr>
                       );
@@ -218,7 +196,7 @@ export function ScheduleSettings({ serverId }: ScheduleSettingsProps) {
                 </table>
               </div>
 
-              <p className="text-sm text-gray-400">
+              <p className="text-sm text-fg-muted">
                 スケジュールが有効な場合、設定した時間帯にサーバーが自動的に起動・停止します。
                 手動での操作は次のスケジュールチェック時に上書きされます。
               </p>

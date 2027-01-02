@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Button } from '@/components/Button';
+import { StatePanel } from '@/components/StatePanel';
 import {
   LABEL_BACK_TO_DASHBOARD,
   MSG_PAGE_NOT_FOUND,
@@ -8,15 +9,15 @@ import {
 
 export default function NotFound() {
   return (
-    <div className="flex items-center justify-center min-h-[400px]">
-      <div className="text-center max-w-md">
-        <div className="text-8xl font-bold text-gray-700 mb-4">404</div>
-        <h2 className="text-2xl font-bold text-white mb-2">{MSG_PAGE_NOT_FOUND}</h2>
-        <p className="text-gray-400 mb-6">{MSG_PAGE_NOT_FOUND_DESC}</p>
+    <StatePanel
+      icon={<span className="font-mono text-xl font-semibold">404</span>}
+      title={MSG_PAGE_NOT_FOUND}
+      description={MSG_PAGE_NOT_FOUND_DESC}
+      actions={
         <Link href="/">
           <Button>{LABEL_BACK_TO_DASHBOARD}</Button>
         </Link>
-      </div>
-    </div>
+      }
+    />
   );
 }

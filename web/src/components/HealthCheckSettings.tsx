@@ -7,6 +7,7 @@ import { DEFAULT_HEALTH_STATE } from '@/types';
 import { Button } from './Button';
 import { Card, CardContent, CardHeader } from './Card';
 import { Input } from './Input';
+import { Toggle } from './Toggle';
 
 interface HealthCheckSettingsProps {
   serverId: string;
@@ -15,10 +16,10 @@ interface HealthCheckSettingsProps {
 }
 
 const STATUS_LABELS = {
-  healthy: { text: '正常', className: 'text-green-400' },
-  warning: { text: '警告', className: 'text-yellow-400' },
-  critical: { text: '危険', className: 'text-red-400' },
-  unknown: { text: '不明', className: 'text-gray-400' },
+  healthy: { text: '正常', className: 'text-accent' },
+  warning: { text: '警告', className: 'text-warning' },
+  critical: { text: '危険', className: 'text-danger' },
+  unknown: { text: '不明', className: 'text-fg-soft' },
 };
 
 export function HealthCheckSettings({ serverId, config, onSave }: HealthCheckSettingsProps) {
@@ -70,28 +71,28 @@ export function HealthCheckSettings({ serverId, config, onSave }: HealthCheckSet
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
-        <div>
-          <h3 className="font-semibold">ヘルスチェック＆自動再起動</h3>
-          <p className="text-sm text-gray-400 mt-1">サーバーの健全性を監視し、問題時に自動対応</p>
-        </div>
-        <Button onClick={handleSave} loading={saving} disabled={!hasChanges}>
-          保存
-        </Button>
-      </CardHeader>
+      <CardHeader
+        title="ヘルスチェック＆自動再起動"
+        description="サーバーの健全性を監視し、問題時に自動対応"
+        actions={
+          <Button onClick={handleSave} loading={saving} disabled={!hasChanges}>
+            保存
+          </Button>
+        }
+      />
       <CardContent>
         <div className="space-y-6">
           {/* 現在のステータス */}
           {localConfig.enabled && (
-            <div className="p-4 bg-gray-800 rounded-lg">
+            <div className="rounded-md border border-line bg-raised p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-gray-400">現在のステータス</p>
+                  <p className="text-sm text-fg-muted">現在のステータス</p>
                   <p className={`text-lg font-medium ${statusInfo.className}`}>{statusInfo.text}</p>
                 </div>
                 {healthState.lastCheckTime && (
                   <div className="text-right">
-                    <p className="text-sm text-gray-400">最終チェック</p>
+                    <p className="text-sm text-fg-muted">最終チェック</p>
                     <p className="text-sm">
                       {new Date(healthState.lastCheckTime).toLocaleString('ja-JP')}
                     </p>
@@ -101,19 +102,19 @@ export function HealthCheckSettings({ serverId, config, onSave }: HealthCheckSet
               {healthState.lastTps !== null && (
                 <div className="mt-3 grid grid-cols-2 gap-4 text-sm">
                   <div>
-                    <span className="text-gray-400">TPS: </span>
+                    <span className="text-fg-muted">TPS: </span>
                     <span className="font-mono">{healthState.lastTps.toFixed(1)}</span>
                   </div>
                   {healthState.lastMemoryPercent !== null && (
                     <div>
-                      <span className="text-gray-400">メモリ: </span>
+                      <span className="text-fg-muted">メモリ: </span>
                       <span className="font-mono">{healthState.lastMemoryPercent.toFixed(1)}%</span>
                     </div>
                   )}
                 </div>
               )}
               {healthState.consecutiveFailures > 0 && (
-                <p className="mt-2 text-sm text-yellow-400">
+                <p className="mt-2 text-sm text-warning">
                   連続失敗: {healthState.consecutiveFailures}回
                 </p>
               )}
@@ -121,27 +122,11 @@ export function HealthCheckSettings({ serverId, config, onSave }: HealthCheckSet
           )}
 
           {/* 有効/無効トグル */}
-          <label className="flex items-center gap-3 cursor-pointer">
-            <div className="relative">
-              <input
-                type="checkbox"
-                checked={localConfig.enabled}
-                onChange={(e) => handleChange({ enabled: e.target.checked })}
-                className="sr-only peer"
-              />
-              <div
-                className={`w-12 h-6 rounded-full transition-colors ${
-                  localConfig.enabled ? 'bg-green-500' : 'bg-gray-600'
-                }`}
-              />
-              <div
-                className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow transition-transform ${
-                  localConfig.enabled ? 'translate-x-7' : 'translate-x-1'
-                }`}
-              />
-            </div>
-            <span className="font-medium">ヘルスチェックを有効化</span>
-          </label>
+          <Toggle
+            label="ヘルスチェックを有効化"
+            checked={localConfig.enabled}
+            onChange={(checked) => handleChange({ enabled: checked })}
+          />
 
           {localConfig.enabled && (
             <>
@@ -181,28 +166,12 @@ export function HealthCheckSettings({ serverId, config, onSave }: HealthCheckSet
               </div>
 
               {/* 自動再起動設定 */}
-              <div className="pt-4 border-t border-gray-700">
-                <label className="flex items-center gap-3 cursor-pointer mb-4">
-                  <div className="relative">
-                    <input
-                      type="checkbox"
-                      checked={localConfig.autoRestart}
-                      onChange={(e) => handleChange({ autoRestart: e.target.checked })}
-                      className="sr-only peer"
-                    />
-                    <div
-                      className={`w-12 h-6 rounded-full transition-colors ${
-                        localConfig.autoRestart ? 'bg-yellow-500' : 'bg-gray-600'
-                      }`}
-                    />
-                    <div
-                      className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow transition-transform ${
-                        localConfig.autoRestart ? 'translate-x-7' : 'translate-x-1'
-                      }`}
-                    />
-                  </div>
-                  <span className="font-medium">自動再起動を有効化</span>
-                </label>
+              <div className="pt-4 border-t border-line">
+                <Toggle
+                  label="自動再起動を有効化"
+                  checked={localConfig.autoRestart}
+                  onChange={(checked) => handleChange({ autoRestart: checked })}
+                />
 
                 {localConfig.autoRestart && (
                   <div className="grid grid-cols-2 gap-4 max-w-md">
@@ -238,11 +207,10 @@ export function HealthCheckSettings({ serverId, config, onSave }: HealthCheckSet
                   type="checkbox"
                   checked={localConfig.crashDetection}
                   onChange={(e) => handleChange({ crashDetection: e.target.checked })}
-                  className="w-4 h-4 rounded bg-gray-700 border-gray-600 text-green-500 focus:ring-green-500"
                 />
                 <div>
-                  <span className="font-medium">クラッシュ検出</span>
-                  <p className="text-sm text-gray-400">予期しないサーバー停止を検出して通知</p>
+                  <span className="text-sm font-medium">クラッシュ検出</span>
+                  <p className="text-xs text-fg-muted">予期しないサーバー停止を検出して通知</p>
                 </div>
               </label>
             </>

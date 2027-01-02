@@ -1,68 +1,104 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-sans:
+    var(--font-inter), "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
-/* ダークモード専用 */
-html.dark {
-  color-scheme: dark;
+/*
+ * 配色。画面のコードは、gray や green などの生の色ではなく、ここの役割の名前を使う。
+ * fg / fg-soft / fg-muted は、canvas・surface・raised・inset のどの上でもコントラスト比 4.5:1 以上。
+ */
+@theme {
+  /* 面: ページの地、カード、カードの中の行、入力欄やログのくぼみ */
+  --color-canvas: #121413;
+  --color-surface: #1a1d1b;
+  --color-raised: #232725;
+  --color-inset: #0d0f0e;
+
+  /* 線: 区切り、操作できる部品の輪郭 */
+  --color-line: #2e3331;
+  --color-line-strong: #5f6864;
+
+  /* 文字 */
+  --color-fg: #f1f4f2;
+  --color-fg-soft: #c9d0cc;
+  --color-fg-muted: #9aa49f;
+
+  /* 主な操作、選択中、稼働中 */
+  --color-accent: #7bd068;
+  --color-accent-hover: #93dd82;
+  --color-on-accent: #0c1a08;
+
+  /* 危険、警告、情報 */
+  --color-danger: #ff9a94;
+  --color-danger-solid: #c93a34;
+  --color-danger-solid-hover: #b32f2a;
+  --color-warning: #eec35e;
+  --color-info: #8cbcf2;
+
+  /* 選択中の枠は border-green-500 で示す（E2E テストがこのクラスを確かめる） */
+  --color-green-500: #7bd068;
 }
 
-/* フォーム要素のダークモード対応 */
-html.dark select option {
-  background-color: #374151;
-  color: #f9fafb;
+@layer base {
+  /* ダークモード専用 */
+  html.dark {
+    color-scheme: dark;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-strong) transparent;
+  }
+
+  button:not(:disabled),
+  [role="tab"] {
+    cursor: pointer;
+  }
+
+  /* フォーカスの位置は、すべての部品で同じ輪郭で示す */
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    flex-shrink: 0;
+    width: 1.125rem;
+    height: 1.125rem;
+    accent-color: var(--color-accent);
+  }
+
+  select option {
+    background-color: var(--color-raised);
+    color: var(--color-fg);
+  }
 }
 
-html.dark input[type="checkbox"] {
-  accent-color: #22c55e;
-}
-
-html.dark input[type="number"]::-webkit-inner-spin-button,
-html.dark input[type="number"]::-webkit-outer-spin-button {
-  filter: invert(1);
-}
-
-/* スクロールバーのダークモード対応 */
-html.dark ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-html.dark ::-webkit-scrollbar-track {
-  background: #1f2937;
-}
-
-html.dark ::-webkit-scrollbar-thumb {
-  background: #4b5563;
-  border-radius: 4px;
-}
-
-html.dark ::-webkit-scrollbar-thumb:hover {
-  background: #6b7280;
-}
-
-/* Firefox用スクロールバー */
-html.dark * {
-  scrollbar-width: thin;
-  scrollbar-color: #4b5563 #1f2937;
+/* 横に続きがある側の端に影を出す（タブの並びなど、canvas の上で使う） */
+@utility scroll-hint-x {
+  overflow-x: auto;
+  background:
+    linear-gradient(to right, var(--color-canvas) 40%, transparent) left / 2.5rem 100% local,
+    linear-gradient(to left, var(--color-canvas) 40%, transparent) right / 2.5rem 100% local,
+    linear-gradient(to right, rgb(255 255 255 / 0.14), transparent) left / 1rem 100% scroll,
+    linear-gradient(to left, rgb(255 255 255 / 0.14), transparent) right / 1rem 100% scroll;
+  background-repeat: no-repeat;
 }
 
 @keyframes slide-in {
   from {
-    transform: translateX(100%);
+    transform: translateY(0.5rem);
     opacity: 0;
   }
   to {
-    transform: translateX(0);
+    transform: translateY(0);
     opacity: 1;
   }
 }
 
 .animate-slide-in {
-  animation: slide-in 0.3s ease-out;
+  animation: slide-in 0.2s ease-out;
 }
 
 /* モーション軽減設定を尊重 */

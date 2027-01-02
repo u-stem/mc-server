@@ -4,11 +4,11 @@ import { useCallback, useEffect, useState } from 'react';
 import type { ApiResponse, AutomationConfig } from '@/types';
 import { DEFAULT_AUTOMATION_CONFIG } from '@/types';
 import { AutoBackupSettings } from './AutoBackupSettings';
-import { Card, CardContent } from './Card';
+import { Card } from './Card';
 import { DiscordSettings } from './DiscordSettings';
 import { HealthCheckSettings } from './HealthCheckSettings';
+import { LoadingState } from './LoadingState';
 import { PluginUpdateSettings } from './PluginUpdateSettings';
-import { Spinner } from './Spinner';
 import { useToast } from './Toast';
 
 interface AutomationSettingsProps {
@@ -68,11 +68,7 @@ export function AutomationSettings({ serverId, serverType }: AutomationSettingsP
   if (loading) {
     return (
       <Card>
-        <CardContent>
-          <div className="flex items-center justify-center py-12">
-            <Spinner size="lg" />
-          </div>
-        </CardContent>
+        <LoadingState compact />
       </Card>
     );
   }

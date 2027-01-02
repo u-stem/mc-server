@@ -1,15 +1,17 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { z } from 'zod';
 import { AdvancedSettings } from '@/components/AdvancedSettings';
+import { Alert } from '@/components/Alert';
 import { Button } from '@/components/Button';
 import { Card, CardContent, CardHeader } from '@/components/Card';
 import { Input } from '@/components/Input';
+import { PageHeader } from '@/components/PageHeader';
 import { PresetSelector } from '@/components/PresetSelector';
 import { Select } from '@/components/Select';
+import { SelectableCard } from '@/components/SelectableCard';
 import { useToast } from '@/components/Toast';
 import {
   DEFAULT_BEDROCK_PORT,
@@ -20,7 +22,6 @@ import {
   PORT_MIN,
   SERVER_NAME_MAX_LENGTH,
 } from '@/lib/constants';
-import { LABEL_BACK } from '@/lib/messages';
 import type {
   ApiResponse,
   CreateServerRequest,
@@ -329,62 +330,45 @@ export default function NewServerPage() {
 
   return (
     <div className="max-w-4xl mx-auto">
-      <div className="mb-6 p-4 bg-gray-800 rounded-lg border border-gray-700">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Link
-              href="/"
-              className="text-sm text-gray-400 hover:text-white inline-flex items-center"
-            >
-              {LABEL_BACK}
-            </Link>
-            <span className="text-gray-600">|</span>
-            <h2 className="text-xl font-bold">新規サーバー作成</h2>
-          </div>
+      <PageHeader
+        title="新規サーバー作成"
+        backHref="/"
+        actions={
           <Button type="submit" form="create-server-form" loading={loading} disabled={initializing}>
             作成
           </Button>
-        </div>
-      </div>
+        }
+      />
 
       <Card>
-        <CardHeader>
-          <h3 className="font-semibold">サーバー設定</h3>
-          <p className="text-sm text-gray-400 mt-1">新しいMinecraftサーバーの設定を行います</p>
-        </CardHeader>
+        <CardHeader title="サーバー設定" description="新しいMinecraftサーバーの設定を行います" />
         <CardContent>
           {error && (
-            <div
-              role="alert"
-              className="mb-4 p-3 bg-red-900/30 border border-red-700 rounded-lg text-red-400 text-sm"
-            >
+            <Alert variant="error" role="alert">
               {error}
-            </div>
+            </Alert>
           )}
 
-          <form id="create-server-form" onSubmit={handleSubmit} className="space-y-4">
+          <form id="create-server-form" onSubmit={handleSubmit} className="space-y-5">
             {/* エディション選択 */}
             <fieldset className="mb-6">
-              <legend className="block text-sm font-medium text-gray-300 mb-3">エディション</legend>
-              <div className="grid grid-cols-2 gap-4">
+              <legend className="block text-sm font-medium text-fg-soft mb-3">エディション</legend>
+              <div className="grid grid-cols-2 gap-3">
                 {editionOptions.map((option) => (
-                  <button
+                  <SelectableCard
                     key={option.value}
-                    type="button"
-                    onClick={() => handleEditionChange(option.value)}
-                    className={`p-4 rounded-lg border-2 text-left transition-colors ${
-                      selectedEdition === option.value
-                        ? 'border-green-500 bg-green-900/20'
-                        : 'border-gray-600 bg-gray-800 hover:border-gray-500'
-                    }`}
+                    selected={selectedEdition === option.value}
+                    onSelect={() => handleEditionChange(option.value)}
                   >
-                    <div className="font-medium text-white">{option.label}</div>
-                    <div className="text-sm text-gray-400 mt-1">{option.description}</div>
-                  </button>
+                    <span className="block text-sm font-semibold">{option.label}</span>
+                    <span className="mt-1 block text-xs leading-relaxed text-fg-muted">
+                      {option.description}
+                    </span>
+                  </SelectableCard>
                 ))}
               </div>
               {selectedEdition === 'java' && (
-                <p className="text-xs text-gray-500 mt-2">
+                <p className="text-xs text-fg-muted mt-2">
                   GeyserMCプラグインを使えば統合版とのクロスプレイも可能です
                 </p>
               )}
@@ -512,7 +496,7 @@ export default function NewServerPage() {
             </div>
 
             {/* プリセット選択 */}
-            <div className="pt-4 border-t border-gray-700">
+            <div className="pt-4 border-t border-line">
               <PresetSelector
                 selectedPresetId={formData.presetId || 'balanced'}
                 onSelect={handlePresetChange}

@@ -83,13 +83,13 @@ export function ConfirmDialog({
   }, [open, loading, onCancel]);
 
   const iconColors = {
-    danger: 'text-red-400 bg-red-900/30',
-    warning: 'text-yellow-400 bg-yellow-900/30',
-    default: 'text-blue-400 bg-blue-900/30',
+    danger: 'border-danger/30 bg-danger/10 text-danger',
+    warning: 'border-warning/30 bg-warning/10 text-warning',
+    default: 'border-info/30 bg-info/10 text-info',
   };
 
   const confirmVariants = {
-    danger: 'danger' as const,
+    danger: 'danger-solid' as const,
     warning: 'primary' as const,
     default: 'primary' as const,
   };
@@ -97,7 +97,7 @@ export function ConfirmDialog({
   return (
     <dialog
       ref={dialogRef}
-      className="backdrop:bg-black/60 bg-transparent p-0 m-auto"
+      className="m-auto w-[440px] max-w-[calc(100vw-2rem)] bg-transparent p-0 text-fg backdrop:bg-black/70"
       aria-labelledby={titleId}
       aria-describedby={descId}
       aria-modal="true"
@@ -112,13 +112,10 @@ export function ConfirmDialog({
         }
       }}
     >
-      <div
-        className="bg-gray-800 rounded-xl border border-gray-700 p-6 w-[400px] max-w-[90vw]"
-        role="document"
-      >
+      <div className="rounded-lg border border-line-strong bg-surface p-5 sm:p-6" role="document">
         <div className="flex items-start gap-4">
           <div
-            className={`w-10 h-10 rounded-full flex items-center justify-center ${iconColors[variant]}`}
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md border ${iconColors[variant]}`}
             aria-hidden="true"
           >
             {variant === 'danger' ? (
@@ -129,16 +126,19 @@ export function ConfirmDialog({
               <HelpCircle className="w-5 h-5" />
             )}
           </div>
-          <div className="flex-1">
-            <h3 id={titleId} className="text-lg font-semibold mb-2">
+          <div className="min-w-0 flex-1">
+            <h3 id={titleId} className="mb-2 text-lg leading-snug font-semibold wrap-anywhere">
               {title}
             </h3>
-            <p id={descId} className="text-gray-400 text-sm">
+            <p
+              id={descId}
+              className="text-sm leading-relaxed whitespace-pre-line text-fg-soft wrap-anywhere"
+            >
               {message}
             </p>
           </div>
         </div>
-        <div className="flex justify-center gap-3 mt-6">
+        <div className="mt-6 flex flex-wrap justify-end gap-2">
           <Button variant="ghost" onClick={onCancel} disabled={loading}>
             {cancelLabel}
           </Button>

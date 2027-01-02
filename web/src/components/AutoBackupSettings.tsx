@@ -6,6 +6,7 @@ import { Button } from './Button';
 import { Card, CardContent, CardHeader } from './Card';
 import { Input } from './Input';
 import { Select } from './Select';
+import { Toggle } from './Toggle';
 
 interface AutoBackupSettingsProps {
   config: AutoBackupConfig;
@@ -62,63 +63,45 @@ export function AutoBackupSettings({ config, onSave }: AutoBackupSettingsProps) 
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
-        <div>
-          <h3 className="font-semibold">自動バックアップ</h3>
-          <p className="text-sm text-gray-400 mt-1">定期的なバックアップと保持ポリシー</p>
-        </div>
-        <Button onClick={handleSave} loading={saving} disabled={!hasChanges}>
-          保存
-        </Button>
-      </CardHeader>
+      <CardHeader
+        title="自動バックアップ"
+        description="定期的なバックアップと保持ポリシー"
+        actions={
+          <Button onClick={handleSave} loading={saving} disabled={!hasChanges}>
+            保存
+          </Button>
+        }
+      />
       <CardContent>
         <div className="space-y-6">
           {/* 有効/無効トグル */}
-          <label className="flex items-center gap-3 cursor-pointer">
-            <div className="relative">
-              <input
-                type="checkbox"
-                checked={localConfig.enabled}
-                onChange={(e) => handleChange({ enabled: e.target.checked })}
-                className="sr-only peer"
-              />
-              <div
-                className={`w-12 h-6 rounded-full transition-colors ${
-                  localConfig.enabled ? 'bg-green-500' : 'bg-gray-600'
-                }`}
-              />
-              <div
-                className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow transition-transform ${
-                  localConfig.enabled ? 'translate-x-7' : 'translate-x-1'
-                }`}
-              />
-            </div>
-            <span className="font-medium">自動バックアップを有効化</span>
-          </label>
+          <Toggle
+            label="自動バックアップを有効化"
+            checked={localConfig.enabled}
+            onChange={(checked) => handleChange({ enabled: checked })}
+          />
 
           {localConfig.enabled && (
             <>
               {/* スケジュールタイプ */}
               <div>
-                <p className="text-sm font-medium text-gray-300 mb-3">バックアップスケジュール</p>
+                <p className="text-sm font-medium text-fg-soft mb-3">バックアップスケジュール</p>
                 <div className="flex gap-4">
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input
                       type="radio"
                       checked={localConfig.scheduleType === 'daily'}
                       onChange={() => handleChange({ scheduleType: 'daily' })}
-                      className="w-4 h-4 bg-gray-700 border-gray-600 text-green-500 focus:ring-green-500"
                     />
-                    <span>毎日</span>
+                    <span className="text-sm">毎日</span>
                   </label>
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input
                       type="radio"
                       checked={localConfig.scheduleType === 'weekly'}
                       onChange={() => handleChange({ scheduleType: 'weekly' })}
-                      className="w-4 h-4 bg-gray-700 border-gray-600 text-green-500 focus:ring-green-500"
                     />
-                    <span>毎週</span>
+                    <span className="text-sm">毎週</span>
                   </label>
                 </div>
               </div>
@@ -152,14 +135,13 @@ export function AutoBackupSettings({ config, onSave }: AutoBackupSettingsProps) 
 
               {/* イベントトリガー */}
               <div>
-                <p className="text-sm font-medium text-gray-300 mb-3">イベント時バックアップ</p>
+                <p className="text-sm font-medium text-fg-soft mb-3">イベント時バックアップ</p>
                 <div className="flex gap-6">
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={localConfig.backupOnStart}
                       onChange={(e) => handleChange({ backupOnStart: e.target.checked })}
-                      className="w-4 h-4 rounded bg-gray-700 border-gray-600 text-green-500 focus:ring-green-500"
                     />
                     <span className="text-sm">サーバー起動時</span>
                   </label>
@@ -168,7 +150,6 @@ export function AutoBackupSettings({ config, onSave }: AutoBackupSettingsProps) 
                       type="checkbox"
                       checked={localConfig.backupOnStop}
                       onChange={(e) => handleChange({ backupOnStop: e.target.checked })}
-                      className="w-4 h-4 rounded bg-gray-700 border-gray-600 text-green-500 focus:ring-green-500"
                     />
                     <span className="text-sm">サーバー停止時</span>
                   </label>
@@ -177,35 +158,33 @@ export function AutoBackupSettings({ config, onSave }: AutoBackupSettingsProps) 
 
               {/* バックアップタイプ */}
               <div>
-                <p className="text-sm font-medium text-gray-300 mb-3">バックアップ種類</p>
+                <p className="text-sm font-medium text-fg-soft mb-3">バックアップ種類</p>
                 <div className="flex gap-4">
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input
                       type="radio"
                       checked={localConfig.backupType === 'world'}
                       onChange={() => handleChange({ backupType: 'world' })}
-                      className="w-4 h-4 bg-gray-700 border-gray-600 text-green-500 focus:ring-green-500"
                     />
-                    <span>ワールドのみ</span>
+                    <span className="text-sm">ワールドのみ</span>
                   </label>
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input
                       type="radio"
                       checked={localConfig.backupType === 'full'}
                       onChange={() => handleChange({ backupType: 'full' })}
-                      className="w-4 h-4 bg-gray-700 border-gray-600 text-green-500 focus:ring-green-500"
                     />
-                    <span>フルバックアップ</span>
+                    <span className="text-sm">フルバックアップ</span>
                   </label>
                 </div>
-                <p className="text-xs text-gray-500 mt-1">
+                <p className="text-xs text-fg-muted mt-1">
                   フルバックアップはワールド、プラグイン/Mod、設定ファイルを含みます
                 </p>
               </div>
 
               {/* 保持ポリシー */}
               <div>
-                <p className="text-sm font-medium text-gray-300 mb-3">保持ポリシー</p>
+                <p className="text-sm font-medium text-fg-soft mb-3">保持ポリシー</p>
                 <div className="grid grid-cols-2 gap-4 max-w-md">
                   <Input
                     label="最大保持数"

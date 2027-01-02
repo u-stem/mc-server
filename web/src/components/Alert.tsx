@@ -8,29 +8,33 @@ interface AlertProps {
   variant: AlertVariant;
   children: React.ReactNode;
   className?: string;
+  role?: 'alert';
 }
 
-const variantStyles: Record<AlertVariant, string> = {
-  info: 'bg-blue-900/30 border-blue-700 text-blue-400',
-  warning: 'bg-yellow-900/30 border-yellow-700 text-yellow-400',
-  error: 'bg-red-900/30 border-red-700 text-red-400',
-  success: 'bg-green-900/30 border-green-700 text-green-400',
+const variantStyles: Record<AlertVariant, { box: string; icon: string }> = {
+  info: { box: 'border-info/30 bg-info/10', icon: 'text-info' },
+  warning: { box: 'border-warning/30 bg-warning/10', icon: 'text-warning' },
+  error: { box: 'border-danger/30 bg-danger/10', icon: 'text-danger' },
+  success: { box: 'border-accent/30 bg-accent/10', icon: 'text-accent' },
 };
 
-const variantIcons: Record<AlertVariant, React.ReactNode> = {
-  info: <Info className="w-4 h-4 flex-shrink-0" />,
-  warning: <AlertTriangle className="w-4 h-4 flex-shrink-0" />,
-  error: <XCircle className="w-4 h-4 flex-shrink-0" />,
-  success: <Check className="w-4 h-4 flex-shrink-0" />,
+const variantIcons: Record<AlertVariant, typeof Info> = {
+  info: Info,
+  warning: AlertTriangle,
+  error: XCircle,
+  success: Check,
 };
 
-export function Alert({ variant, children, className = '' }: AlertProps) {
+export function Alert({ variant, children, className = '', role }: AlertProps) {
+  const Icon = variantIcons[variant];
+
   return (
     <div
-      className={`mb-4 p-3 border rounded-lg text-sm flex items-start gap-2 ${variantStyles[variant]} ${className}`}
+      role={role}
+      className={`mb-4 flex items-start gap-2.5 rounded-md border px-3.5 py-3 text-sm ${variantStyles[variant].box} ${className}`}
     >
-      {variantIcons[variant]}
-      <div>{children}</div>
+      <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${variantStyles[variant].icon}`} />
+      <div className="min-w-0 wrap-anywhere">{children}</div>
     </div>
   );
 }

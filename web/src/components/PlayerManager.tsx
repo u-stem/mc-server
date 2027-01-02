@@ -5,7 +5,9 @@ import type { ApiResponse } from '@/types';
 import { Button } from './Button';
 import { Card, CardContent, CardHeader } from './Card';
 import { ConfirmDialog } from './ConfirmDialog';
+import { User } from './Icons';
 import { Input } from './Input';
+import { ListRow } from './ListRow';
 import { useToast } from './Toast';
 
 interface PlayerManagerProps {
@@ -91,77 +93,56 @@ export function PlayerManager({ serverId, isRunning, onlinePlayers }: PlayerMana
   return (
     <>
       <Card>
-        <CardHeader>
-          <h3 className="font-semibold text-lg">プレイヤー管理</h3>
-          <p className="text-sm text-gray-400 mt-1">
-            {isRunning ? 'プレイヤーの管理操作' : 'サーバーが停止中です'}
-          </p>
-        </CardHeader>
+        <CardHeader
+          title="プレイヤー管理"
+          description={isRunning ? 'プレイヤーの管理操作' : 'サーバーが停止中です'}
+        />
         <CardContent>
           {onlinePlayers.length > 0 && (
             <div className="mb-4">
-              <p className="text-xs text-gray-500 uppercase tracking-wide mb-2">
-                オンラインプレイヤー
-              </p>
-              <div className="space-y-2">
+              <p className="mb-2 text-sm font-medium text-fg-soft">オンラインプレイヤー</p>
+              <ul className="space-y-2">
                 {onlinePlayers.map((player) => (
-                  <div
+                  <ListRow
                     key={player}
-                    className="flex items-center justify-between p-3 bg-gray-700/50 rounded-lg"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 bg-green-600/30 rounded flex items-center justify-center">
-                        <svg
-                          className="w-4 h-4 text-green-400"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                          aria-hidden="true"
+                    icon={<User />}
+                    title={player}
+                    actions={
+                      <>
+                        <Button
+                          variant="secondary"
+                          onClick={() => handleAction('op', player)}
+                          loading={loading === 'op'}
+                          disabled={loading !== null || !isRunning}
                         >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                          />
-                        </svg>
-                      </div>
-                      <span className="font-medium">{player}</span>
-                    </div>
-                    <div className="flex gap-1">
-                      <Button
-                        variant="ghost"
-                        onClick={() => handleAction('op', player)}
-                        loading={loading === 'op'}
-                        disabled={loading !== null || !isRunning}
-                      >
-                        OP
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        onClick={() => handleAction('kick', player)}
-                        loading={loading === 'kick'}
-                        disabled={loading !== null || !isRunning}
-                      >
-                        Kick
-                      </Button>
-                      <Button
-                        variant="danger"
-                        onClick={() => handleAction('ban', player)}
-                        loading={loading === 'ban'}
-                        disabled={loading !== null || !isRunning}
-                      >
-                        Ban
-                      </Button>
-                    </div>
-                  </div>
+                          OP
+                        </Button>
+                        <Button
+                          variant="danger"
+                          onClick={() => handleAction('kick', player)}
+                          loading={loading === 'kick'}
+                          disabled={loading !== null || !isRunning}
+                        >
+                          Kick
+                        </Button>
+                        <Button
+                          variant="danger"
+                          onClick={() => handleAction('ban', player)}
+                          loading={loading === 'ban'}
+                          disabled={loading !== null || !isRunning}
+                        >
+                          Ban
+                        </Button>
+                      </>
+                    }
+                  />
                 ))}
-              </div>
+              </ul>
             </div>
           )}
 
-          <div className={onlinePlayers.length > 0 ? 'border-t border-gray-700 pt-4' : ''}>
-            <p className="text-xs text-gray-500 uppercase tracking-wide mb-2">プレイヤー名で操作</p>
+          <div className={onlinePlayers.length > 0 ? 'border-t border-line pt-4' : ''}>
+            <p className="mb-2 text-sm font-medium text-fg-soft">プレイヤー名で操作</p>
             <div className="flex gap-2">
               <Input
                 placeholder="プレイヤー名"
@@ -173,7 +154,7 @@ export function PlayerManager({ serverId, isRunning, onlinePlayers }: PlayerMana
             </div>
             <div className="flex flex-wrap gap-2 mt-3">
               <Button
-                variant="ghost"
+                variant="secondary"
                 onClick={() => handleAction('op', targetPlayer)}
                 loading={loading === 'op'}
                 disabled={!targetPlayer.trim() || loading !== null || !isRunning}
@@ -181,7 +162,7 @@ export function PlayerManager({ serverId, isRunning, onlinePlayers }: PlayerMana
                 OP付与
               </Button>
               <Button
-                variant="ghost"
+                variant="secondary"
                 onClick={() => handleAction('deop', targetPlayer)}
                 loading={loading === 'deop'}
                 disabled={!targetPlayer.trim() || loading !== null || !isRunning}
@@ -189,7 +170,7 @@ export function PlayerManager({ serverId, isRunning, onlinePlayers }: PlayerMana
                 OP剥奪
               </Button>
               <Button
-                variant="ghost"
+                variant="secondary"
                 onClick={() => handleAction('pardon', targetPlayer)}
                 loading={loading === 'pardon'}
                 disabled={!targetPlayer.trim() || loading !== null || !isRunning}

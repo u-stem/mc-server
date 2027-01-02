@@ -6,7 +6,9 @@ import { PROPERTY_CATEGORIES } from '@/types';
 import { Alert } from './Alert';
 import { Button } from './Button';
 import { Card, CardContent, CardHeader } from './Card';
+import { EmptyState } from './EmptyState';
 import { Input } from './Input';
+import { LoadingState } from './LoadingState';
 import { Select } from './Select';
 import { useToast } from './Toast';
 
@@ -105,9 +107,8 @@ export function ServerSettings({ serverId, isRunning }: ServerSettingsProps) {
               type="checkbox"
               checked={value as boolean}
               onChange={(e) => handleChange(prop.key, e.target.checked)}
-              className="w-5 h-5 rounded bg-gray-700 border-gray-600 text-green-500 focus:ring-green-500"
             />
-            <span>{prop.label}</span>
+            <span className="text-sm">{prop.label}</span>
           </label>
         );
 
@@ -148,9 +149,7 @@ export function ServerSettings({ serverId, isRunning }: ServerSettingsProps) {
   if (loading) {
     return (
       <Card>
-        <CardContent>
-          <div className="text-center py-8 text-gray-400">読み込み中...</div>
-        </CardContent>
+        <LoadingState compact />
       </Card>
     );
   }
@@ -159,7 +158,7 @@ export function ServerSettings({ serverId, isRunning }: ServerSettingsProps) {
     return (
       <Card>
         <CardContent>
-          <div className="text-center py-8 text-gray-400">設定を読み込めませんでした</div>
+          <EmptyState message="設定を読み込めませんでした" />
         </CardContent>
       </Card>
     );
@@ -172,22 +171,22 @@ export function ServerSettings({ serverId, isRunning }: ServerSettingsProps) {
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
-        <div>
-          <h3 className="font-semibold text-lg">サーバー設定</h3>
-          <p className="text-sm text-gray-400 mt-1">server.properties の設定を変更</p>
-        </div>
-        <div className="flex gap-2">
-          {hasChanges && (
-            <Button variant="ghost" onClick={handleReset} disabled={saving}>
-              リセット
+      <CardHeader
+        title="サーバー設定"
+        description="server.properties の設定を変更"
+        actions={
+          <div className="flex gap-2">
+            {hasChanges && (
+              <Button variant="ghost" onClick={handleReset} disabled={saving}>
+                リセット
+              </Button>
+            )}
+            <Button onClick={handleSave} loading={saving} disabled={!hasChanges}>
+              保存
             </Button>
-          )}
-          <Button onClick={handleSave} loading={saving} disabled={!hasChanges}>
-            保存
-          </Button>
-        </div>
-      </CardHeader>
+          </div>
+        }
+      />
       <CardContent>
         {isRunning && hasChanges && (
           <Alert variant="warning">
@@ -195,10 +194,7 @@ export function ServerSettings({ serverId, isRunning }: ServerSettingsProps) {
           </Alert>
         )}
 
-        <div
-          role="tablist"
-          className="flex gap-2 mb-6 border-b border-gray-700 pb-4 overflow-x-auto"
-        >
+        <div role="tablist" className="mb-6 flex flex-wrap gap-2 border-b border-line pb-4">
           {categories.map(([key, category]) => (
             <button
               type="button"
@@ -206,11 +202,7 @@ export function ServerSettings({ serverId, isRunning }: ServerSettingsProps) {
               role="tab"
               onClick={() => setActiveCategory(key)}
               aria-selected={activeCategory === key}
-              className={`px-3 py-1.5 rounded-lg text-sm transition-colors whitespace-nowrap ${
-                activeCategory === key
-                  ? 'bg-green-600 text-white'
-                  : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
-              }`}
+              className={`rounded-md border px-3 py-1.5 text-sm whitespace-nowrap transition-colors ${activeCategory === key ? 'border-accent bg-accent/15 font-semibold text-accent' : 'border-line-strong text-fg-soft hover:border-fg-muted hover:text-fg'}`}
             >
               {category.label}
             </button>
