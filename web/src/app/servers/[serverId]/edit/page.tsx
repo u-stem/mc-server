@@ -10,7 +10,6 @@ import { LoadingState } from '@/components/LoadingState';
 import { PageHeader } from '@/components/PageHeader';
 import { ServerPropertiesTab } from '@/components/ServerPropertiesTab';
 import { StatePanel } from '@/components/StatePanel';
-import { StatusBadge } from '@/components/StatusBadge';
 import { VersionTab } from '@/components/VersionTab';
 import {
   LABEL_BACK_TO_DASHBOARD,
@@ -74,7 +73,6 @@ export default function EditServerPage({ params }: PageProps) {
       <PageHeader
         title="サーバー編集"
         backHref={`/servers/${serverId}`}
-        status={<StatusBadge running={server.status.running} />}
         description={<span className="wrap-anywhere">{server.name}</span>}
       />
 

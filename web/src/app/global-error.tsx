@@ -5,6 +5,7 @@ import { Button } from '@/components/Button';
 import { AlertTriangle } from '@/components/Icons';
 import { StatePanel } from '@/components/StatePanel';
 import { LABEL_RETRY } from '@/lib/messages';
+import { fontVariables } from './fonts';
 import './globals.css';
 
 interface GlobalErrorProps {
@@ -19,7 +20,9 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
 
   return (
     <html lang="ja" className="dark">
-      <body className="min-h-screen bg-canvas px-4 py-10 font-sans text-fg antialiased">
+      <body
+        className={`${fontVariables} min-h-screen bg-canvas px-4 py-10 font-sans text-fg antialiased`}
+      >
         <main className="mx-auto max-w-2xl">
           <StatePanel
             tone="danger"

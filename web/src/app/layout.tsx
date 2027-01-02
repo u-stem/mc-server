@@ -1,20 +1,8 @@
 import type { Metadata } from 'next';
-import { Inter, JetBrains_Mono } from 'next/font/google';
 import { Box } from '@/components/Icons';
 import { Providers } from '@/components/Providers';
+import { fontVariables } from './fonts';
 import './globals.css';
-
-const inter = Inter({
-  variable: '--font-inter',
-  subsets: ['latin'],
-  display: 'swap',
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: '--font-jetbrains-mono',
-  subsets: ['latin'],
-  display: 'swap',
-});
 
 export const metadata: Metadata = {
   title: 'Minecraft サーバー管理',
@@ -28,9 +16,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ja" className="dark">
-      <body
-        className={`${inter.variable} ${jetbrainsMono.variable} min-h-screen bg-canvas font-sans text-fg antialiased`}
-      >
+      <body className={`${fontVariables} min-h-screen bg-canvas font-sans text-fg antialiased`}>
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-md focus:bg-accent focus:font-semibold focus:text-on-accent"

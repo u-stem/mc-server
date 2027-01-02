@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 
 const SERVER_ID = '00000001-0000-4000-8000-000000000000';
 // 区切りのない50文字（サーバー名の上限）
@@ -19,6 +19,10 @@ const baseServer = {
   presetId: 'balanced',
 };
 
+// 区切りのない長いファイル名と、長いログの1行
+const LONG_FILE = `${'very_long_file_name_'.repeat(8)}1.21.1`;
+const LONG_LOG = `[12:00:00] [Server thread/INFO]: ${'x'.repeat(600)}`;
+
 const noPlayers = { online: 0, max: 0, list: [] };
 
 // 起動しているが、稼働時間、CPU、メモリ、TPS が取れていない状態
@@ -36,6 +40,29 @@ async function mockServers(page: Page, servers: MockServer[]) {
       route.fulfill({ json: { success: true, data: server } })
     );
   }
+}
+
+/** 一覧と同じ行にある、文字と操作のボタンが重ならず、行からはみ出さないことを確かめる */
+async function expectRowTextClear(row: Locator) {
+  const problems = await row.evaluate((li) => {
+    const range = document.createRange();
+    range.selectNodeContents(li.querySelector('p') as HTMLElement);
+    const box = li.getBoundingClientRect();
+    const buttons = [...li.querySelectorAll('button')].map((b) => b.getBoundingClientRect());
+    return [...range.getClientRects()].flatMap((text) => [
+      ...(text.left < box.left || text.right > box.right ? ['行からはみ出している'] : []),
+      ...buttons
+        .filter(
+          (b) =>
+            text.left < b.right &&
+            b.left < text.right &&
+            text.top < b.bottom &&
+            b.top < text.bottom
+        )
+        .map(() => 'ボタンに重なっている'),
+    ]);
+  });
+  expect(problems).toEqual([]);
 }
 
 async function expectNoHorizontalOverflow(page: Page) {
@@ -78,8 +105,118 @@ for (const width of [375, 1280]) {
         await expectNoHorizontalOverflow(page);
       }
     });
+
+    test('長いファイル名が、一覧の操作に重ならない', async ({ page }) => {
+      // Mod とプラグインの両方を使える種類
+      await mockServers(page, [{ ...runningWithoutStats, type: 'MOHIST' }]);
+      const file = { size: 1024, enabled: true, modifiedAt: '2026-01-01T00:00:00Z' };
+      for (const [path, filename] of [
+        ['plugins', `plugin_${LONG_FILE}.jar`],
+        ['mods', `mod_${LONG_FILE}.jar`],
+      ]) {
+        await page.route(`**/api/servers/${SERVER_ID}/${path}`, (route) =>
+          route.fulfill({ json: { success: true, data: [{ ...file, filename }] } })
+        );
+      }
+      await page.route(`**/api/servers/${SERVER_ID}/backups`, (route) =>
+        route.fulfill({
+          json: {
+            success: true,
+            data: [
+              {
+                id: 'backup',
+                filename: `backup_${LONG_FILE}.tar.gz`,
+                size: 1024,
+                createdAt: '2026-01-01T00:00:00Z',
+              },
+            ],
+          },
+        })
+      );
+      await page.goto(`/servers/${SERVER_ID}`);
+
+      await page.getByRole('tab', { name: 'Mod / プラグイン' }).click();
+      for (const prefix of ['plugin_', 'mod_']) {
+        const row = page.getByRole('listitem').filter({ hasText: `${prefix}${LONG_FILE}` });
+        await expect(row.getByRole('button', { name: '削除' })).toBeVisible();
+        await expectRowTextClear(row);
+      }
+      await expectNoHorizontalOverflow(page);
+
+      await page.getByRole('tab', { name: 'バックアップ' }).click();
+      const backup = page.getByRole('listitem').filter({ hasText: `backup_${LONG_FILE}` });
+      await expect(backup).toBeVisible();
+      await expectRowTextClear(backup);
+      await expectNoHorizontalOverflow(page);
+    });
+
+    test('長いログの行が、ログの枠の中で折り返される', async ({ page }) => {
+      await mockServers(page, [runningWithoutStats]);
+      await page.route(`**/api/servers/${SERVER_ID}/logs*`, (route) =>
+        route.fulfill({ json: { success: true, data: { logs: LONG_LOG } } })
+      );
+      await page.goto(`/servers/${SERVER_ID}`);
+      await page.getByRole('tab', { name: 'コンソール' }).click();
+
+      const line = page.getByText('x'.repeat(600));
+      await expect(line).toBeVisible();
+      const overflow = await line.evaluate((el) => {
+        const box = el.closest('.overflow-auto') as HTMLElement;
+        return box.scrollWidth - box.clientWidth;
+      });
+      expect(overflow).toBeLessThanOrEqual(0);
+      await expectNoHorizontalOverflow(page);
+    });
   });
 }
+
+test('アプリ全体のエラー画面でも、ほかの画面と同じ書体が使われる', async ({ page }) => {
+  await mockServers(page, [runningWithoutStats]);
+  // 通知に描けない値を渡し、ルートのレイアウトごと失敗させる
+  await page.route(`**/api/servers/${SERVER_ID}/command`, (route) =>
+    route.fulfill({ json: { success: false, error: { unexpected: true } } })
+  );
+  await page.goto(`/servers/${SERVER_ID}`);
+  const bodyFont = () => page.evaluate(() => getComputedStyle(document.body).fontFamily);
+  const expected = await bodyFont();
+
+  await page.getByRole('tab', { name: 'プレイヤー' }).click();
+  await page.getByPlaceholder('プレイヤー名').last().fill('Steve');
+  await page.getByRole('button', { name: 'OP付与' }).click();
+  await expect(page.getByRole('heading', { name: 'アプリケーションエラー' })).toBeVisible();
+  expect(await bodyFont()).toBe(expected);
+});
+
+for (const type of ['PAPER', 'BEDROCK']) {
+  test(`ヘルプの手順で、文とコードの枠の間が空いている（${type}）`, async ({ page }) => {
+    await mockServers(page, [{ ...runningWithoutStats, type }]);
+    await page.goto(`/servers/${SERVER_ID}`);
+    await page.getByRole('tab', { name: 'ヘルプ' }).click();
+    const closed = page.getByRole('tabpanel').getByRole('button', { expanded: false });
+    for (const button of await closed.all()) {
+      await button.click();
+    }
+    const gaps = await page.locator('ol > li').evaluateAll((steps) =>
+      steps.flatMap((step) => {
+        const code = step.querySelector('code')?.parentElement;
+        if (!code?.previousSibling) return [];
+        const range = document.createRange();
+        range.selectNode(code.previousSibling);
+        return [code.getBoundingClientRect().top - range.getBoundingClientRect().bottom];
+      })
+    );
+    expect(gaps).toHaveLength(type === 'PAPER' ? 3 : 4);
+    for (const gap of gaps) expect(gap).toBeGreaterThanOrEqual(8);
+  });
+}
+
+// 編集画面は状態を取り直さないので、古くなる稼働状態を出さない
+test('サーバー編集に、稼働状態が表示されない', async ({ page }) => {
+  await mockServers(page, [runningWithoutStats]);
+  await page.goto(`/servers/${SERVER_ID}/edit`);
+  await expect(page.getByRole('heading', { name: 'サーバー編集' })).toBeVisible();
+  await expect(page.getByLabel(/サーバーステータス/)).toHaveCount(0);
+});
 
 test('計測値が取れていない欄に、値がないことが表示される', async ({ page }) => {
   await mockServers(page, [runningWithoutStats]);

@@ -71,7 +71,7 @@ export function HelpPage({ server }: HelpPageProps) {
                     <Step number={2}>「サーバーを追加」をタップ</Step>
                     <Step number={3}>
                       サーバー情報を入力して「保存」
-                      <CodeBlock>{`サーバー名: ${server.name}\nアドレス: ${tailscaleIp || 'サーバーIP'}\nポート: ${server.port}`}</CodeBlock>
+                      <CodeBlock className="mt-2">{`サーバー名: ${server.name}\nアドレス: ${tailscaleIp || 'サーバーIP'}\nポート: ${server.port}`}</CodeBlock>
                     </Step>
                     <Step number={4}>追加したサーバーを選択して接続</Step>
                   </StepList>
@@ -91,7 +91,7 @@ export function HelpPage({ server }: HelpPageProps) {
                     <Step number={2}>「サーバーを追加」をクリック</Step>
                     <Step number={3}>
                       サーバーアドレスとポートを入力
-                      <CodeBlock>{`${tailscaleIp || 'サーバーIP'}:${server.port}`}</CodeBlock>
+                      <CodeBlock className="mt-2">{`${tailscaleIp || 'サーバーIP'}:${server.port}`}</CodeBlock>
                     </Step>
                     <Step number={4}>「保存」してサーバーを選択</Step>
                   </StepList>
@@ -107,7 +107,7 @@ export function HelpPage({ server }: HelpPageProps) {
                 <Step number={2}>「マルチプレイ」→「サーバーを追加」</Step>
                 <Step number={3}>
                   サーバーアドレスを入力して「完了」
-                  <CodeBlock>{`localhost:${server.port}`}</CodeBlock>
+                  <CodeBlock className="mt-2">{`localhost:${server.port}`}</CodeBlock>
                 </Step>
                 <Step number={4}>サーバーを選択して接続</Step>
               </StepList>
@@ -144,7 +144,7 @@ export function HelpPage({ server }: HelpPageProps) {
                   </Step>
                   <Step number={3}>
                     TailscaleのIPを確認
-                    <CodeBlock>tailscale ip -4</CodeBlock>
+                    <CodeBlock className="mt-2">tailscale ip -4</CodeBlock>
                     <Note>100.x.x.x 形式のIPが表示されます</Note>
                   </Step>
                   <Step number={4}>
@@ -172,7 +172,7 @@ export function HelpPage({ server }: HelpPageProps) {
                       <Step number={3}>「Connected」を確認</Step>
                       <Step number={4}>
                         Minecraft →「遊ぶ」→「サーバー」→「サーバーを追加」
-                        <CodeBlock>
+                        <CodeBlock className="mt-2">
                           {`アドレス: ${tailscaleIp || '[サーバーIP]'}\nポート: ${server.port}`}
                         </CodeBlock>
                       </Step>
@@ -217,7 +217,7 @@ export function HelpPage({ server }: HelpPageProps) {
                     <Step number={3}>「Connected」を確認</Step>
                     <Step number={4}>
                       Minecraft →「マルチプレイ」→「サーバーを追加」
-                      <CodeBlock>
+                      <CodeBlock className="mt-2">
                         {tailscaleIp
                           ? `${tailscaleIp}:${server.port}`
                           : `[サーバーのTailscale IP]:${server.port}`}
