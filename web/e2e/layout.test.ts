@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
+import { DEFAULT_AUTOMATION_CONFIG, DEFAULT_HEALTH_STATE } from '../src/types/automation';
 
 const SERVER_ID = '00000001-0000-4000-8000-000000000000';
 // 区切りのない50文字（サーバー名の上限）
@@ -150,6 +151,26 @@ for (const width of [375, 1280]) {
       await expectNoHorizontalOverflow(page);
     });
 
+    test('縦に並ぶカードの間隔が、どのタブでも同じ', async ({ page }) => {
+      await mockServers(page, [{ ...runningWithoutStats, type: 'MOHIST' }]);
+      await page.goto(`/servers/${SERVER_ID}`);
+      for (const [name, count] of [
+        ['Mod / プラグイン', 3],
+        ['バックアップ', 2],
+        ['オートメーション', 3],
+      ] as const) {
+        await page.getByRole('tab', { name }).click();
+        const cards = page.getByRole('tabpanel').locator('section');
+        await expect(cards).toHaveCount(count);
+        const gaps = () =>
+          cards.evaluateAll((els) => {
+            const boxes = els.map((el) => el.getBoundingClientRect());
+            return boxes.slice(1).map((box, i) => Math.round(box.top - boxes[i].bottom));
+          });
+        await expect.poll(gaps, name).toEqual(Array(count - 1).fill(16));
+      }
+    });
+
     test('長いログの行が、ログの枠の中で折り返される', async ({ page }) => {
       await mockServers(page, [runningWithoutStats]);
       await page.route(`**/api/servers/${SERVER_ID}/logs*`, (route) =>
@@ -227,6 +248,53 @@ test('計測値が取れていない欄に、値がないことが表示され�
     });
     await expect(cell.locator('dd')).toContainText('値なし');
   }
+});
+
+for (const { title, type, tps, memory, expected } of [
+  { title: '両方あるとき', type: 'PAPER', tps: 19.94, memory: 55.5, expected: ['TPS: 19.9', 'メモリ: 55.5%'] },
+  { title: 'メモリだけのとき', type: 'PAPER', tps: null, memory: 55.5, expected: ['TPS: —値なし', 'メモリ: 55.5%'] },
+  { title: 'TPS だけのとき', type: 'PAPER', tps: 19.94, memory: null, expected: ['TPS: 19.9', 'メモリ: —値なし'] },
+  { title: 'どちらもないとき', type: 'PAPER', tps: null, memory: null, expected: ['TPS: —値なし', 'メモリ: —値なし'] },
+  { title: 'TPS に対応しない種類のとき', type: 'FABRIC', tps: null, memory: 55.5, expected: ['メモリ: 55.5%'] },
+]) {
+  test(`ヘルスチェックの TPS とメモリが、別々に表示される（${title}）`, async ({ page }) => {
+    await mockServers(page, [{ ...runningWithoutStats, type }]);
+    const healthCheck = { ...DEFAULT_AUTOMATION_CONFIG.healthCheck, enabled: true };
+    await page.route(`**/api/servers/${SERVER_ID}/automation`, (route) =>
+      route.fulfill({ json: { success: true, data: { ...DEFAULT_AUTOMATION_CONFIG, healthCheck } } })
+    );
+    const state = {
+      ...DEFAULT_HEALTH_STATE,
+      lastCheckTime: '2026-01-01T00:00:00Z',
+      currentStatus: 'healthy',
+      lastTps: tps,
+      lastMemoryPercent: memory,
+    };
+    await page.route(`**/api/servers/${SERVER_ID}/automation/health`, (route) =>
+      route.fulfill({ json: { success: true, data: { enabled: true, state, config: healthCheck } } })
+    );
+    await page.goto(`/servers/${SERVER_ID}`);
+    await page.getByRole('tab', { name: 'オートメーション' }).click();
+    await expect(page.getByText('最終チェック')).toBeVisible();
+    const metrics = page.locator('.grid > div').filter({ hasText: /^(TPS|メモリ): / });
+    await expect(metrics).toHaveText(expected);
+  });
+}
+
+test('画面の中のスクロール枠も、ページと同じ細いスクロールバーになる', async ({ page }) => {
+  await mockServers(page, [runningWithoutStats]);
+  await page.goto(`/servers/${SERVER_ID}`);
+  await page.getByRole('tab', { name: 'コンソール' }).click();
+  const frames = page.locator('html, [role="tablist"], [role="tabpanel"] .overflow-auto:visible');
+  await expect(frames).toHaveCount(4);
+  const styles = await frames.evaluateAll((els) =>
+    els.map((el) => {
+      const { scrollbarWidth, scrollbarColor } = getComputedStyle(el);
+      return { scrollbarWidth, scrollbarColor };
+    })
+  );
+  expect(styles[0].scrollbarWidth).toBe('thin');
+  for (const style of styles) expect(style).toEqual(styles[0]);
 });
 
 test('タブを矢印、Home、End で移動できる', async ({ page }) => {

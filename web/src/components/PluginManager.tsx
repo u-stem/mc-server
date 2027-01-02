@@ -336,7 +336,7 @@ export function PluginManager({ serverId, serverRunning = false }: PluginManager
         </CardContent>
       </Card>
 
-      <Card className="mt-6">
+      <Card className="mt-4">
         <CardHeader title="おすすめプラグイン" description="ワンクリックでインストールできます" />
         <CardContent>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

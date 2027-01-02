@@ -2,15 +2,17 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { POLLING_INTERVAL_HEALTH_STATE } from '@/lib/constants';
-import type { ApiResponse, HealthCheckConfig, HealthState } from '@/types';
+import type { ApiResponse, HealthCheckConfig, HealthState, ServerType } from '@/types';
 import { DEFAULT_HEALTH_STATE } from '@/types';
 import { Button } from './Button';
 import { Card, CardContent, CardHeader } from './Card';
+import { HealthMetrics } from './HealthMetrics';
 import { Input } from './Input';
 import { Toggle } from './Toggle';
 
 interface HealthCheckSettingsProps {
   serverId: string;
+  serverType: ServerType;
   config: HealthCheckConfig;
   onSave: (config: HealthCheckConfig) => Promise<boolean>;
 }
@@ -22,7 +24,12 @@ const STATUS_LABELS = {
   unknown: { text: '不明', className: 'text-fg-soft' },
 };
 
-export function HealthCheckSettings({ serverId, config, onSave }: HealthCheckSettingsProps) {
+export function HealthCheckSettings({
+  serverId,
+  serverType,
+  config,
+  onSave,
+}: HealthCheckSettingsProps) {
   const [localConfig, setLocalConfig] = useState(config);
   const [saving, setSaving] = useState(false);
   const [hasChanges, setHasChanges] = useState(false);
@@ -99,20 +106,7 @@ export function HealthCheckSettings({ serverId, config, onSave }: HealthCheckSet
                   </div>
                 )}
               </div>
-              {healthState.lastTps !== null && (
-                <div className="mt-3 grid grid-cols-2 gap-4 text-sm">
-                  <div>
-                    <span className="text-fg-muted">TPS: </span>
-                    <span className="font-mono">{healthState.lastTps.toFixed(1)}</span>
-                  </div>
-                  {healthState.lastMemoryPercent !== null && (
-                    <div>
-                      <span className="text-fg-muted">メモリ: </span>
-                      <span className="font-mono">{healthState.lastMemoryPercent.toFixed(1)}%</span>
-                    </div>
-                  )}
-                </div>
-              )}
+              <HealthMetrics state={healthState} serverType={serverType} />
               {healthState.consecutiveFailures > 0 && (
                 <p className="mt-2 text-sm text-warning">
                   連続失敗: {healthState.consecutiveFailures}回

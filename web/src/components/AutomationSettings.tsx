@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import type { ApiResponse, AutomationConfig } from '@/types';
+import type { ApiResponse, AutomationConfig, ServerType } from '@/types';
 import { DEFAULT_AUTOMATION_CONFIG } from '@/types';
 import { AutoBackupSettings } from './AutoBackupSettings';
 import { Card } from './Card';
@@ -13,7 +13,7 @@ import { useToast } from './Toast';
 
 interface AutomationSettingsProps {
   serverId: string;
-  serverType: string;
+  serverType: ServerType;
 }
 
 export function AutomationSettings({ serverId, serverType }: AutomationSettingsProps) {
@@ -77,7 +77,7 @@ export function AutomationSettings({ serverId, serverType }: AutomationSettingsP
   const isPluginServer = ['SPIGOT', 'PAPER', 'PURPUR', 'FOLIA'].includes(serverType);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <DiscordSettings
         serverId={serverId}
         config={config.discord}
@@ -88,6 +88,7 @@ export function AutomationSettings({ serverId, serverType }: AutomationSettingsP
 
       <HealthCheckSettings
         serverId={serverId}
+        serverType={serverType}
         config={config.healthCheck}
         onSave={(healthCheck) => saveConfig({ healthCheck })}
       />

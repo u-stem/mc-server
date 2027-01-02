@@ -130,6 +130,7 @@ mc-server/
 │   │   │   ├── DiscordSettings.tsx     # Discord通知設定
 │   │   │   ├── AutoBackupSettings.tsx  # 自動バックアップ設定
 │   │   │   ├── HealthCheckSettings.tsx # ヘルスチェック設定
+│   │   │   ├── HealthMetrics.tsx # ヘルスチェックの TPS とメモリ
 │   │   │   ├── PluginUpdateSettings.tsx # プラグイン更新設定
 │   │   │   └── ...               # 機能別コンポーネント
 │   │   ├── lib/                  # ユーティリティ

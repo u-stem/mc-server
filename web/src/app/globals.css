@@ -46,8 +46,13 @@
   /* ダークモード専用 */
   html.dark {
     color-scheme: dark;
-    scrollbar-width: thin;
     scrollbar-color: var(--color-line-strong) transparent;
+  }
+
+  /* scrollbar-width は子に引き継がれないので、画面の中のスクロール枠にも当てる */
+  html.dark,
+  html.dark * {
+    scrollbar-width: thin;
   }
 
   button:not(:disabled),
